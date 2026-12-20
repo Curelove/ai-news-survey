@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>蓝鲸号问卷回收与导出台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E56A0'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='sans-serif' fill='%23ffffff' font-weight='700'%3E%E9%B2%B8%3C/text%3E%3C/svg%3E">
+<style>
+[hidden] { display: none !important; }
+:root {
+  --paper: #F7F8FA;
+  --sheet: #FFFFFF;
+  --ink: #142236;
+  --ink-soft: #4A5D78;
+  --whale: #1E56A0;
+  --stamp: #D6453A;
+  --rule: #D7E0EC;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+.top-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 14px;
+  margin-bottom: 24px;
+}
+.top-bar h1 {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: 0.02em;
+}
+.top-bar p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.auth-box {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  padding: 22px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.auth-box input {
+  flex: 1 1 240px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--rule);
+  font-size: 14px;
+}
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--ink);
+  background: var(--whale);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 10px 18px;
+  cursor: pointer;
+}
+.btn.ghost {
+  background: #FFFFFF;
+  color: var(--ink);
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.err {
+  width: 100%;
+  color: var(--stamp);
+  font-weight: 600;
+  font-size: 13px;
+}
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.kpi {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--whale);
+  padding: 14px 16px;
+}
+.kpi span { display: block; font-size: 12px; color: var(--ink-soft); }
+.kpi strong { font-size: 28px; font-variant-numeric: tabular-nums; }
+.panel {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.panel-head h2 { margin: 0; font-size: 16px; }
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th, td {
+  border-bottom: 1px solid var(--rule);
+  padding: 9px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+th { background: #F1F5FB; font-weight: 700; }
+td.open-cell { white-space: normal; min-width: 180px; max-width: 320px; }
+.tag-ok { color: var(--whale); font-weight: 700; }
+.tag-bad { color: var(--stamp); font-weight: 700; }
+@media (max-width: 720px) {
+  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top-bar">
+    <div>
+      <h1>问卷回收与 CSV 导出台</h1>
+      <p>实时查看 EdgeOne Pages KV 中的匿名回收进度，达标 60 份以上后一键导出标准 CSV 交给统计脚本分析</p>
+    </div>
+    <a class="btn ghost" href="./index.html" style="text-decoration:none">返回问卷首页</a>
+  </header>
+
+  <section class="auth-box">
+    <input id="adminKey" type="password" placeholder="输入管理口令" value="">
+    <button id="btnLoad" class="btn" type="button">拉取实时数据</button>
+    <button id="btnCsv" class="btn ghost" type="button" disabled>下载标准 UTF-8 CSV</button>
+    <button id="btnJson" class="btn ghost" type="button" disabled>下载原始 JSON</button>
+    <div id="errBox" class="err" hidden></div>
+  </section>
+
+  <section id="dashArea" hidden>
+    <div class="kpi-row">
+      <div class="kpi"><span>累计回收总量</span><strong id="kTotal">0</strong></div>
+      <div class="kpi"><span>自动初筛有效数</span><strong id="kValid">0</strong></div>
+      <div class="kpi"><span>目标进度（60份门槛）</span><strong id="kPct">0%</strong></div>
+      <div class="kpi"><span>有效率</span><strong id="kRate">0%</strong></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>来源渠道与段位分布</h2>
+      </div>
+      <div id="breakdownText" style="color:var(--ink-soft)"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>最新回收记录（最多预览前 50 条）</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>提交时间</th>
+              <th>用时</th>
+              <th>质检</th>
+              <th>段位</th>
+              <th>渠道</th>
+              <th>设备</th>
+              <th>明牌早报(Q8)</th>
+              <th>藏字态度(Q9)</th>
+              <th>开放留言(Q18)</th>
+            </tr>
+          </thead>
+          <tbody id="recTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let currentRecords = [];
+
+async function loadData() {
+  const key = $('adminKey').value.trim();
+  const err = $('errBox');
+  err.hidden = true;
+  if (!key) {
+    err.textContent = '请先输入管理口令。';
+    err.hidden = false;
+    return;
+  }
+  $('btnLoad').disabled = true;
+  $('btnLoad').textContent = '拉取中…';
+  try {
+    const res = await fetch('/api/export?format=json&key=' + encodeURIComponent(key));
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.message || '请求失败');
+    }
+    currentRecords = data.records || [];
+    renderDash(data);
+    $('btnCsv').disabled = false;
+    $('btnJson').disabled = false;
+    try { sessionStorage.setItem('whale_admin_key', key); } catch (_) {}
+  } catch (e) {
+    err.textContent = '读取失败：' + (e.message || e);
+    err.hidden = false;
+  } finally {
+    $('btnLoad').disabled = false;
+    $('btnLoad').textContent = '拉取实时数据';
+  }
+}
+
+function renderDash(data) {
+  $('dashArea').hidden = false;
+  const total = data.total || 0;
+  const valid = data.validCount || 0;
+  $('kTotal').textContent = total;
+  $('kValid').textContent = valid;
+  $('kPct').textContent = Math.min(999, Math.round((valid / 60) * 100)) + '%';
+  $('kRate').textContent = total > 0 ? Math.round((valid / total) * 100) + '%' : '0%';
+
+  const chMap = {};
+  const archMap = {};
+  currentRecords.forEach((r) => {
+    chMap[r.channel || 'direct'] = (chMap[r.channel || 'direct'] || 0) + 1;
+    archMap[r.archetype || 'unknown'] = (archMap[r.archetype || 'unknown'] || 0) + 1;
+  });
+  const chStr = Object.entries(chMap).map(([k, v]) => `${k}: ${v}份`).join('　|　') || '暂无数据';
+  const archNames = { hawk:'冷面核查官', pragmatist:'理性实用派', pioneer:'像素尝鲜家', surfer:'随缘冲浪鱼' };
+  const archStr = Object.entries(archMap).map(([k, v]) => `${archNames[k] || k}: ${v}份`).join('　|　') || '暂无数据';
+  $('breakdownText').innerHTML = `<div><strong>渠道分布：</strong>${chStr}</div><div style="margin-top:6px"><strong>段位分布：</strong>${archStr}</div>`;
+
+  const tbody = $('recTbody');
+  tbody.innerHTML = '';
+  const recent = [...currentRecords].reverse().slice(0, 50);
+  if (recent.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#6B7E99;padding:24px">暂时还没有回收记录</td></tr>';
+    return;
+  }
+  recent.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    const ans = r.answers || {};
+    const cells = [
+      String(currentRecords.length - i),
+      r.submitted_bj || '',
+      (r.duration_sec || 0) + 's',
+      r.auto_valid ? '有效' : '疑似废卷',
+      archNames[r.archetype] || r.archetype || '',
+      r.channel || 'direct',
+      r.device_type || '',
+      ans.Q8 || '',
+      ans.Q9 || '',
+      ans.Q18 || ''
+    ];
+    cells.forEach((txt, ci) => {
+      const td = document.createElement('td');
+      td.textContent = txt;
+      if (ci === 3) td.className = r.auto_valid ? 'tag-ok' : 'tag-bad';
+      if (ci === 9) td.className = 'open-cell';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+$('btnLoad').addEventListener('click', loadData);
+$('btnCsv').addEventListener('click', () => {
+  const key = $('adminKey').value.trim();
+  window.location.href = '/api/export?format=csv&key=' + encodeURIComponent(key);
+});
+$('btnJson').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(currentRecords, null, 2)], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `pengpai_ai_news_survey_${currentRecords.length}.json`;
+  a.click();
+});
+
+const saved = sessionStorage.getItem('whale_admin_key');
+if (saved) $('adminKey').value = saved;
+</script>
+</body>
+</html>

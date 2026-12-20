@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>蓝鲸号特快 · AI新闻鉴别小测</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E56A0'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='sans-serif' fill='%23ffffff' font-weight='700'%3E%E9%B2%B8%3C/text%3E%3C/svg%3E">
+<meta name="description" content="90秒互动小测：看看你面对澎湃新闻等主流媒体的AI早报、AI配图与虚拟主播时，属于哪一档鉴真段位。">
+<style>
+[hidden] { display: none !important; }
+
+:root {
+  --paper: #F6F8FC;
+  --sheet: #FFFFFF;
+  --sheet-tint: #EEF3FA;
+  --ink: #132238;
+  --ink-soft: #435670;
+  --ink-mute: #6B7E99;
+  --whale: #1E56A0;
+  --whale-deep: #153E75;
+  --whale-bright: #2B7FFF;
+  --whale-wash: rgba(30, 86, 160, 0.08);
+  --stamp: #D6453A;
+  --stamp-wash: rgba(214, 69, 58, 0.09);
+  --rule: #D6E0EE;
+  --rule-strong: #132238;
+  --font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(30, 86, 160, 0.08) 1px, transparent 1px),
+    linear-gradient(180deg, #F0F5FC 0%, #F7F9FC 38%, #F4F6FA 100%);
+  background-size: 20px 20px, 100% 100%;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Newspaper masthead ruler */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(246, 248, 252, 0.94);
+  border-bottom: 1.5px solid var(--ink);
+}
+.masthead-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-seal {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border: 1.5px solid var(--stamp);
+  color: var(--stamp);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  transform: rotate(-2deg);
+}
+.brand-title {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.masthead-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.progress-track {
+  height: 3px;
+  width: 100%;
+  background: var(--rule);
+  position: relative;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--whale) 0%, var(--whale-bright) 100%);
+  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Stage wrapper */
+.stage {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+}
+
+/* ==================== COVER VIEW ==================== */
+.cover-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(280px, 0.82fr);
+  gap: 32px;
+  align-items: center;
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--whale);
+  padding: 36px 40px;
+  position: relative;
+}
+.cover-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--whale);
+  margin-bottom: 14px;
+}
+.cover-kicker::before {
+  content: "";
+  width: 24px;
+  height: 2px;
+  background: var(--whale);
+}
+.cover-h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.2;
+  margin: 0 0 14px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.cover-h1 em {
+  font-style: normal;
+  color: var(--whale);
+  background: linear-gradient(transparent 66%, rgba(43, 127, 255, 0.18) 66%);
+  padding: 0 3px;
+}
+.cover-lead {
+  font-size: 15px;
+  color: var(--ink-soft);
+  margin: 0 0 22px;
+  max-width: 48ch;
+}
+
+.think-note {
+  background: var(--sheet-tint);
+  border-left: 3px solid var(--whale);
+  padding: 12px 15px;
+  margin-bottom: 22px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.think-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--whale);
+  margin-right: 6px;
+}
+
+.cover-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 14px 0;
+  margin-bottom: 24px;
+}
+.fact-cell strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.fact-cell span {
+  font-size: 12px;
+  color: var(--ink-mute);
+}
+
+.cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.btn-primary {
+  appearance: none;
+  border: 1.5px solid var(--ink);
+  background: var(--whale);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 13px 26px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--whale-deep);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btn-secondary {
+  appearance: none;
+  border: 1.5px solid var(--rule-strong);
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--sheet-tint);
+}
+.btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.live-counter {
+  font-size: 13px;
+  color: var(--ink-mute);
+}
+
+.cover-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 14px 10px 4px;
+}
+.cover-backdrop-ring {
+  position: absolute;
+  width: 248px;
+  height: 248px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(43, 127, 255, 0.16), rgba(30, 86, 160, 0.04) 68%, transparent 70%);
+  border: 1.5px dashed rgba(30, 86, 160, 0.28);
+  z-index: 0;
+}
+.cover-sprite {
+  position: relative;
+  z-index: 1;
+  width: 230px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 18px rgba(19, 34, 56, 0.14));
+  animation: gentleBob 3.8s ease-in-out infinite;
+}
+.sprite-caption {
+  position: relative;
+  z-index: 1;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-mute);
+  text-align: center;
+  border-top: 1px solid var(--rule);
+  padding-top: 6px;
+  width: 100%;
+  max-width: 240px;
+}
+
+/* ==================== QUIZ WORKSPACE ==================== */
+.quiz-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* Left Feiyu companion panel */
+.companion-col {
+  position: sticky;
+  top: 68px;
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  padding: 18px 18px 20px;
+}
+.companion-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--ink-mute);
+}
+.companion-role {
+  font-weight: 700;
+  color: var(--whale);
+}
+.companion-figure {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  min-height: 224px;
+  margin-bottom: 12px;
+  background: linear-gradient(180deg, rgba(43, 127, 255, 0.06) 0%, rgba(246, 248, 252, 0.3) 100%);
+  border: 1px solid var(--rule);
+  padding: 10px 8px 4px;
+  overflow: hidden;
+}
+.companion-sprite {
+  width: 162px;
+  height: auto;
+  display: block;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.companion-sprite.pop {
+  transform: translateY(-6px) scale(1.03);
+}
+.speech-box {
+  background: #FFFFFF;
+  border: 1.5px solid var(--ink);
+  padding: 11px 13px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  margin-bottom: 10px;
+  position: relative;
+}
+.think-toggle {
+  appearance: none;
+  background: var(--sheet-tint);
+  border: 1px dashed var(--whale);
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.think-toggle:hover {
+  background: rgba(30, 86, 160, 0.11);
+}
+.think-toggle-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--whale);
+  margin-bottom: 4px;
+}
+
+/* Right question sheet */
+.question-sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 5px 5px 0 rgba(30, 86, 160, 0.18);
+  padding: 28px 32px 26px;
+  min-width: 0;
+}
+.question-sheet.enter {
+  animation: sheetIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.question-sheet.shake {
+  animation: gentleShake 0.34s ease;
+}
+.q-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.q-section-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--whale);
+  letter-spacing: 0.04em;
+}
+.q-num-badge {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vignette news card (for Q8, Q9, Q10) */
+.scene-vignette {
+  margin-bottom: 18px;
+  border: 1px solid var(--rule);
+  background: #FAFBFD;
+  padding: 13px 16px;
+}
+.scene-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--ink-mute);
+}
+.scene-tag {
+  font-weight: 700;
+  color: var(--stamp);
+}
+.scene-headline {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+.scene-badge {
+  display: inline-block;
+  font-size: 12px;
+  padding: 3px 8px;
+  border: 1px solid var(--rule);
+}
+.scene-badge.visible {
+  background: var(--whale-wash);
+  border-color: var(--whale);
+  color: var(--whale);
+  font-weight: 700;
+}
+.scene-badge.hidden {
+  background: #F4F5F7;
+  color: #8894A4;
+  border-style: dashed;
+  font-size: 12px;
+}
+.scene-badge.neutral {
+  background: var(--stamp-wash);
+  border-color: rgba(214, 69, 58, 0.35);
+  color: var(--stamp);
+  font-weight: 600;
+}
+
+.q-stem {
+  font-family: var(--font-serif);
+  font-size: clamp(19px, 2.3vw, 23px);
+  line-height: 1.42;
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.q-hint {
+  font-size: 13px;
+  color: var(--ink-mute);
+  margin: 0 0 18px;
+}
+
+/* Option plates */
+.option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.option-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 54px;
+  text-align: left;
+  background: #FFFFFF;
+  border: 1.5px solid var(--rule);
+  padding: 13px 16px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
+}
+.option-btn:hover {
+  border-color: var(--whale);
+  background: #F7FAFF;
+}
+.option-btn.selected {
+  border-color: var(--whale);
+  background: rgba(30, 86, 160, 0.08);
+  box-shadow: inset 3px 0 0 var(--whale);
+  font-weight: 600;
+}
+.opt-key {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--rule-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: #FFFFFF;
+}
+.option-btn.selected .opt-key {
+  background: var(--whale);
+  border-color: var(--whale);
+  color: #FFFFFF;
+}
+.opt-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Likert 5-point tactile ruler */
+.likert-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.likert-btn {
+  appearance: none;
+  background: #FFFFFF;
+  border: 1.5px solid var(--rule);
+  padding: 16px 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 84px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
+}
+.likert-btn:hover {
+  border-color: var(--whale);
+  background: #F7FAFF;
+}
+.likert-btn.selected {
+  border-color: var(--whale);
+  background: var(--whale);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 var(--ink);
+}
+.likert-num {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+.likert-lbl {
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.25;
+}
+.likert-anchors {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink-mute);
+  margin-bottom: 22px;
+}
+
+/* Textarea for Q18 */
+.text-input-wrap {
+  margin-bottom: 22px;
+}
+.open-textarea {
+  width: 100%;
+  min-height: 124px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--rule-strong);
+  background: #FCFDFE;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  resize: vertical;
+}
+.open-textarea:focus {
+  outline: none;
+  border-color: var(--whale);
+  background: #FFFFFF;
+}
+.char-counter {
+  text-align: right;
+  font-size: 12px;
+  color: var(--ink-mute);
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.validation-msg {
+  margin: -10px 0 14px;
+  padding: 8px 12px;
+  background: var(--stamp-wash);
+  border-left: 3px solid var(--stamp);
+  color: var(--stamp);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.q-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+/* ==================== RESULT VIEW ==================== */
+.result-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 28px;
+  align-items: start;
+}
+.result-panel {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--whale);
+  padding: 30px 34px;
+}
+.result-stamp {
+  display: inline-block;
+  border: 1.5px solid var(--stamp);
+  color: var(--stamp);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  margin-bottom: 12px;
+}
+.result-title {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.6vw, 38px);
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+.result-tagline {
+  font-size: 16px;
+  color: var(--whale);
+  font-weight: 600;
+  margin: 0 0 16px;
+}
+.result-comment {
+  font-size: 15px;
+  color: var(--ink-soft);
+  margin: 0 0 18px;
+}
+.status-banner {
+  padding: 11px 14px;
+  font-size: 13.5px;
+  margin-bottom: 18px;
+  border: 1px solid var(--rule);
+  background: var(--sheet-tint);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.status-banner.error {
+  background: var(--stamp-wash);
+  border-color: var(--stamp);
+  color: var(--stamp);
+}
+.result-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.metric-tile {
+  border: 1px solid var(--rule);
+  padding: 12px 14px;
+  background: #FAFBFD;
+}
+.metric-tile span {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-mute);
+  margin-bottom: 3px;
+}
+.metric-tile strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.poster-preview-wrap {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  padding: 14px;
+  text-align: center;
+}
+.poster-preview-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--rule);
+}
+.poster-tip {
+  font-size: 12px;
+  color: var(--ink-mute);
+  margin-top: 9px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--ink);
+  color: #FFFFFF;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 90;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@keyframes gentleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes sheetIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes gentleShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* ==================== RESPONSIVE TABLET & MOBILE ==================== */
+@media (max-width: 860px) {
+  .masthead-inner { padding: 8px 14px; gap: 8px; }
+  .brand-title { font-size: 14.5px; }
+  .stage { padding: 12px 12px 36px; }
+  .cover-spread {
+    grid-template-columns: 1fr;
+    padding: 18px 16px 20px;
+    gap: 12px;
+    box-shadow: 4px 4px 0 var(--whale);
+  }
+  .cover-visual { order: -1; padding: 2px 0 0; }
+  .cover-backdrop-ring { width: 124px; height: 124px; }
+  .cover-sprite { width: 112px; }
+  .sprite-caption { margin-top: 4px; padding-top: 4px; font-size: 11.5px; }
+  .cover-kicker { margin-bottom: 8px; font-size: 11.5px; }
+  .cover-h1 { font-size: 25px; margin-bottom: 10px; }
+  .cover-lead { font-size: 13.5px; margin-bottom: 12px; line-height: 1.55; }
+  .think-note { padding: 9px 12px; margin-bottom: 12px; font-size: 12.5px; }
+  .cover-facts { padding: 10px 0; margin-bottom: 14px; gap: 6px; }
+  .fact-cell strong { font-size: 16px; }
+  .fact-cell span { font-size: 11.5px; }
+  .cover-actions .btn-primary { width: 100%; }
+  .quiz-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .companion-col {
+    position: static;
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+  }
+  .companion-head { display: none; }
+  .companion-figure {
+    min-height: 0;
+    margin: 0;
+    padding: 4px;
+    height: 92px;
+  }
+  .companion-sprite { width: 66px; }
+  .speech-box {
+    padding: 8px 10px;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .think-toggle {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+  .question-sheet {
+    padding: 20px 18px 18px;
+  }
+  .likert-grid {
+    gap: 6px;
+  }
+  .likert-btn {
+    padding: 12px 4px;
+    min-height: 76px;
+  }
+  .likert-num { font-size: 19px; }
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+  .result-panel {
+    padding: 22px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand-mark">
+      <span class="brand-seal">号外</span>
+      <span class="brand-title">蓝鲸号新闻社 · AI新闻鉴别小测</span>
+    </div>
+    <div class="masthead-meta">
+      <span id="mastheadProgress">准备出发</span>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</header>
+
+<main class="stage">
+  <!-- 1. COVER VIEW -->
+  <section id="viewCover" class="cover-spread" aria-label="问卷封面">
+    <div>
+      <div class="cover-kicker">90秒匿名互动小测 · 受众态度调研</div>
+      <h1 class="cover-h1">刷到 <em>AI写的新闻</em> 时，<br>当场识破，还是直接滑走？</h1>
+      <p class="cover-lead">
+        澎湃新闻等主流媒体已经上线AI早晚报、AI配图和虚拟主播。花 90 秒点完 18 道轻快小题，测出你的「AI新闻鉴真段位」，顺手带走一张小鲸鱼评语段位签。
+      </p>
+      <div class="think-note">
+        <span class="think-tag">&lt;think&gt;</span>
+        新闻社居然在名牌上给我写了「大肥鱼」，记仇了。算了，事已至此先吃饭吧——收完这波匿名答卷管两盆大白米饭，按第一反应随便点就行。
+      </div>
+      <div class="cover-facts">
+        <div class="fact-cell"><strong>18 题</strong><span>单屏轻点 · 零废话</span></div>
+        <div class="fact-cell"><strong>约 90 秒</strong><span>全平台直填</span></div>
+        <div class="fact-cell"><strong>全匿名</strong><span>仅用于统计分析</span></div>
+      </div>
+      <div class="cover-actions">
+        <button id="btnStart" class="btn-primary" type="button">
+          <span>行吧，开始鉴别</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+        <button id="btnResume" class="btn-secondary" type="button" hidden>继续上次进度</button>
+        <span id="liveCounter" class="live-counter"></span>
+      </div>
+    </div>
+    <div class="cover-visual">
+      <div class="cover-backdrop-ring" aria-hidden="true"></div>
+      <picture>
+        <source srcset="./assets/feiyu_idle.webp" type="image/webp">
+        <img id="coverSprite" class="cover-sprite" style="cursor:pointer" src="./assets/feiyu_idle.png" title="点一下试试" alt="抱着不锈钢饭盆的蓝白女仆鲸鱼娘小鲸鱼">
+      </picture>
+      <div id="coverCaption" class="sprite-caption">特邀兼职调研员 · 小鲸鱼（名牌被印成了大肥鱼）</div>
+    </div>
+  </section>
+
+  <!-- 2. QUIZ VIEW -->
+  <section id="viewQuiz" class="quiz-layout" hidden aria-label="答题区">
+    <aside class="companion-col" aria-label="大肥鱼旁白">
+      <div class="companion-head">
+        <span class="companion-role">兼职调研员 · 小鲸鱼</span>
+        <span id="companionMood">端盆待机中</span>
+      </div>
+      <div class="companion-figure">
+        <img id="companionImg" class="companion-sprite" style="cursor:pointer" src="./assets/feiyu_idle.webp" title="戳一戳" alt="小鲸鱼立绘">
+      </div>
+      <div>
+        <div id="speechBox" class="speech-box">第一题很轻松，帮本鱼划个圈就行。</div>
+        <button id="thinkToggle" class="think-toggle" type="button" aria-expanded="true">
+          <div class="think-toggle-head">
+            <span>&lt;think&gt; 漏出的心声</span>
+            <span id="thinkChevron">收起</span>
+          </div>
+          <div id="thinkText"></div>
+        </button>
+      </div>
+    </aside>
+
+    <article id="questionSheet" class="question-sheet">
+      <div class="q-meta-row">
+        <span id="qSectionLabel" class="q-section-label">先认个脸熟</span>
+        <span id="qNumBadge" class="q-num-badge">01 / 18</span>
+      </div>
+      <div id="sceneVignette" class="scene-vignette" hidden>
+        <div class="scene-top">
+          <span id="sceneTag" class="scene-tag"></span>
+          <span id="sceneSource"></span>
+        </div>
+        <p id="sceneHeadline" class="scene-headline"></p>
+        <span id="sceneBadge" class="scene-badge"></span>
+      </div>
+      <h2 id="qStem" class="q-stem"></h2>
+      <p id="qHint" class="q-hint" hidden></p>
+      <div id="qBody"></div>
+      <div id="validationMsg" class="validation-msg" hidden></div>
+      <div class="q-footer">
+        <button id="btnPrev" class="btn-secondary" type="button">上一题</button>
+        <button id="btnNext" class="btn-primary" type="button">下一题</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- 3. RESULT VIEW -->
+  <section id="viewResult" class="result-grid" hidden aria-label="测试结果与段位签">
+    <div class="result-panel">
+      <span id="resStamp" class="result-stamp">NO.01</span>
+      <h2 id="resTitle" class="result-title">理性实用派</h2>
+      <p id="resTagline" class="result-tagline"></p>
+      <p id="resComment" class="result-comment"></p>
+      <div class="think-note" id="resThink"></div>
+
+      <div id="submitBanner" class="status-banner">
+        <span id="submitBannerText">正在保存本次匿名答卷…</span>
+        <button id="btnRetrySubmit" class="btn-secondary" type="button" hidden>重试提交</button>
+      </div>
+
+      <div class="result-metrics" id="resMetrics"></div>
+
+      <div class="result-actions">
+        <button id="btnDownloadPoster" class="btn-primary" type="button">下载段位签图片</button>
+        <button id="btnCopyShare" class="btn-secondary" type="button">复制分享文案给同好</button>
+        <button id="btnRestart" class="btn-secondary" type="button">再测一次</button>
+      </div>
+    </div>
+
+    <div class="poster-preview-wrap">
+      <img id="posterPreview" alt="专属AI新闻鉴真段位签">
+      <div class="poster-tip">手机/平板可直接长按上方卡片保存图片，发群里拉同好一起测</div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="./assets/survey_schema.js"></script>
+<script>
+(function () {
+  const SCHEMA = window.SURVEY_SCHEMA;
+  const DRAFT_KEY = 'pengpai_ai_survey_draft_v1';
+  const TOKEN_KEY = 'pengpai_ai_survey_client_token_v1';
+
+  const POSE_MAP = {
+    idle: { src: './assets/feiyu_idle.webp', fallback: './assets/feiyu_idle.png', mood: '抱盆摸鱼中' },
+    point: { src: './assets/feiyu_point.webp', fallback: './assets/feiyu_point.png', mood: '竖指敲黑板' },
+    react: { src: './assets/feiyu_react.webp', fallback: './assets/feiyu_react.png', mood: '警觉竖鳍中' }
+  };
+
+  function getClientToken() {
+    let tok = localStorage.getItem(TOKEN_KEY);
+    if (!tok) {
+      tok = 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+      try { localStorage.setItem(TOKEN_KEY, tok); } catch (_) {}
+    }
+    return tok;
+  }
+
+  function detectDevice() {
+    const w = Math.min(window.innerWidth || 1024, screen.width || 1024);
+    const ua = navigator.userAgent || '';
+    if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (w >= 640 && w <= 1080 && 'ontouchstart' in window)) return 'tablet';
+    if (/Mobile|Android|iPhone|iPod/i.test(ua) || w < 640) return 'mobile';
+    return 'desktop';
+  }
+
+  function getChannel() {
+    const params = new URLSearchParams(window.location.search);
+    return (params.get('src') || params.get('from') || 'direct').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24) || 'direct';
+  }
+
+  const state = {
+    idx: 0,
+    startedAt: 0,
+    answers: {},
+    thinkOpen: window.innerWidth > 860,
+    submitting: false,
+    submittedOk: false,
+    lastRecordPayload: null,
+    totalCount: 0,
+    posterDataUrl: ''
+  };
+
+  // DOM refs
+  const $ = (id) => document.getElementById(id);
+  const viewCover = $('viewCover');
+  const viewQuiz = $('viewQuiz');
+  const viewResult = $('viewResult');
+  const mastheadProgress = $('mastheadProgress');
+  const progressFill = $('progressFill');
+  const liveCounter = $('liveCounter');
+  const btnStart = $('btnStart');
+  const btnResume = $('btnResume');
+  const companionImg = $('companionImg');
+  const companionMood = $('companionMood');
+  const speechBox = $('speechBox');
+  const thinkToggle = $('thinkToggle');
+  const thinkChevron = $('thinkChevron');
+  const thinkText = $('thinkText');
+  const questionSheet = $('questionSheet');
+  const qSectionLabel = $('qSectionLabel');
+  const qNumBadge = $('qNumBadge');
+  const sceneVignette = $('sceneVignette');
+  const sceneTag = $('sceneTag');
+  const sceneSource = $('sceneSource');
+  const sceneHeadline = $('sceneHeadline');
+  const sceneBadge = $('sceneBadge');
+  const qStem = $('qStem');
+  const qHint = $('qHint');
+  const qBody = $('qBody');
+  const validationMsg = $('validationMsg');
+  const btnPrev = $('btnPrev');
+  const btnNext = $('btnNext');
+  const toastEl = $('toast');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        idx: state.idx,
+        startedAt: state.startedAt,
+        answers: state.answers
+      }));
+    } catch (_) {}
+  }
+
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (obj && obj.answers && Object.keys(obj.answers).length > 0) return obj;
+    } catch (_) {}
+    return null;
+  }
+
+  function clearDraft() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+  }
+
+  // Fetch initial anonymous stats
+  fetch('/api/stats')
+    .then((r) => r.ok ? r.json() : null)
+    .then((data) => {
+      if (data && data.ok && Number(data.total) > 0) {
+        state.totalCount = Number(data.total);
+        liveCounter.textContent = `已有 ${state.totalCount} 位群友测完`;
+      }
+    })
+    .catch(() => {});
+
+  const existingDraft = loadDraft();
+  if (existingDraft) {
+    btnResume.hidden = false;
+  }
+
+  // Playful poke Easter egg on sprite (authentic Xiaojingyu reactions)
+  let pokeIdx = 0;
+  const coverSprite = $('coverSprite');
+  const coverCaption = $('coverCaption');
+  if (coverSprite) {
+    coverSprite.addEventListener('click', () => {
+      const p = SCHEMA.pokeLines[pokeIdx % SCHEMA.pokeLines.length];
+      pokeIdx += 1;
+      coverCaption.textContent = p.speech;
+      showToast(p.speech);
+    });
+  }
+  companionImg.addEventListener('click', () => {
+    const p = SCHEMA.pokeLines[pokeIdx % SCHEMA.pokeLines.length];
+    pokeIdx += 1;
+    const poseObj = POSE_MAP[p.pose] || POSE_MAP.react;
+    companionImg.dataset.pose = p.pose;
+    companionImg.src = poseObj.src;
+    companionImg.classList.add('pop');
+    setTimeout(() => companionImg.classList.remove('pop'), 220);
+    speechBox.textContent = p.speech;
+  });
+
+  btnStart.addEventListener('click', () => {
+    clearDraft();
+    state.idx = 0;
+    state.answers = {};
+    state.startedAt = Date.now();
+    state.submittedOk = false;
+    enterQuiz();
+  });
+
+  btnResume.addEventListener('click', () => {
+    const d = loadDraft();
+    if (d) {
+      state.idx = Math.min(d.idx || 0, SCHEMA.questions.length - 1);
+      state.answers = d.answers || {};
+      state.startedAt = d.startedAt || Date.now();
+    }
+    enterQuiz();
+  });
+
+  thinkToggle.addEventListener('click', () => {
+    state.thinkOpen = !state.thinkOpen;
+    thinkText.hidden = !state.thinkOpen;
+    thinkChevron.textContent = state.thinkOpen ? '收起' : '偷看';
+    thinkToggle.setAttribute('aria-expanded', String(state.thinkOpen));
+  });
+
+  function enterQuiz() {
+    viewCover.hidden = true;
+    viewResult.hidden = true;
+    viewQuiz.hidden = false;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  let autoAdvanceTimer = null;
+  function renderQuestion() {
+    clearTimeout(autoAdvanceTimer);
+    const total = SCHEMA.questions.length;
+    const q = SCHEMA.questions[state.idx];
+    const sec = SCHEMA.sections.find((s) => s.id === q.section);
+
+    // Progress
+    const pct = Math.round(((state.idx + 1) / total) * 100);
+    progressFill.style.width = pct + '%';
+    const compact = window.innerWidth <= 520;
+    mastheadProgress.textContent = compact
+      ? `${String(state.idx + 1).padStart(2, '0')}/${total}`
+      : `进度 ${String(state.idx + 1).padStart(2, '0')} / ${total}`;
+
+    // Companion
+    const pose = POSE_MAP[q.feiyuPose] || POSE_MAP.idle;
+    if (companionImg.dataset.pose !== q.feiyuPose) {
+      companionImg.dataset.pose = q.feiyuPose;
+      companionImg.src = pose.src;
+      companionImg.onerror = () => { companionImg.onerror = null; companionImg.src = pose.fallback; };
+      companionImg.classList.add('pop');
+      setTimeout(() => companionImg.classList.remove('pop'), 220);
+    }
+    companionMood.textContent = pose.mood;
+    speechBox.textContent = q.speech;
+    thinkText.textContent = q.think;
+    thinkText.hidden = !state.thinkOpen;
+    thinkChevron.textContent = state.thinkOpen ? '收起' : '偷看';
+
+    // Sheet animation
+    questionSheet.classList.remove('enter', 'shake');
+    void questionSheet.offsetWidth;
+    questionSheet.classList.add('enter');
+
+    qSectionLabel.textContent = sec ? sec.name : '';
+    qNumBadge.textContent = `${String(state.idx + 1).padStart(2, '0')} / ${total}`;
+    qStem.textContent = q.stem;
+
+    if (q.sceneCard) {
+      sceneVignette.hidden = false;
+      sceneTag.textContent = q.sceneTag || '';
+      sceneSource.textContent = q.sceneCard.source;
+      sceneHeadline.textContent = q.sceneCard.headline;
+      sceneBadge.textContent = q.sceneCard.badge;
+      sceneBadge.className = 'scene-badge ' + (q.sceneCard.badgeStyle || 'visible');
+    } else {
+      sceneVignette.hidden = true;
+    }
+
+    if (q.hint) {
+      qHint.hidden = false;
+      qHint.textContent = q.hint;
+    } else {
+      qHint.hidden = true;
+    }
+
+    validationMsg.hidden = true;
+    qBody.innerHTML = '';
+
+    const curVal = state.answers[q.id];
+
+    if (q.type === 'single') {
+      const list = document.createElement('div');
+      list.className = 'option-list';
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn' + (curVal === opt.code ? ' selected' : '');
+        const keyChar = String.fromCharCode(65 + i);
+        btn.innerHTML = `<span class="opt-key">${keyChar}</span><span class="opt-text"></span>`;
+        btn.querySelector('.opt-text').textContent = opt.label;
+        btn.addEventListener('click', () => {
+          state.answers[q.id] = opt.code;
+          saveDraft();
+          list.querySelectorAll('.option-btn').forEach((el) => el.classList.remove('selected'));
+          btn.classList.add('selected');
+          validationMsg.hidden = true;
+          if (state.idx < total - 1) {
+            autoAdvanceTimer = setTimeout(() => goNext(), 240);
+          }
+        });
+        list.appendChild(btn);
+      });
+      qBody.appendChild(list);
+    } else if (q.type === 'likert') {
+      const grid = document.createElement('div');
+      grid.className = 'likert-grid';
+      q.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'likert-btn' + (curVal === opt.code ? ' selected' : '');
+        const shortLbl = opt.label.replace(/^\d+\s*/, '');
+        btn.innerHTML = `<span class="likert-num">${opt.code}</span><span class="likert-lbl"></span>`;
+        btn.querySelector('.likert-lbl').textContent = shortLbl;
+        btn.addEventListener('click', () => {
+          state.answers[q.id] = opt.code;
+          saveDraft();
+          grid.querySelectorAll('.likert-btn').forEach((el) => el.classList.remove('selected'));
+          btn.classList.add('selected');
+          validationMsg.hidden = true;
+          if (state.idx < total - 1) {
+            autoAdvanceTimer = setTimeout(() => goNext(), 240);
+          }
+        });
+        grid.appendChild(btn);
+      });
+      qBody.appendChild(grid);
+      const anchors = document.createElement('div');
+      anchors.className = 'likert-anchors';
+      anchors.innerHTML = `<span>${q.scaleLeft || ''}</span><span>${q.scaleRight || ''}</span>`;
+      qBody.appendChild(anchors);
+    } else if (q.type === 'multi') {
+      const selected = Array.isArray(curVal) ? [...curVal] : [];
+      const list = document.createElement('div');
+      list.className = 'option-list';
+      q.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isOn = selected.includes(opt.code);
+        btn.className = 'option-btn' + (isOn ? ' selected' : '');
+        btn.innerHTML = `<span class="opt-key">${isOn ? '✓' : '+'}</span><span class="opt-text"></span>`;
+        btn.querySelector('.opt-text').textContent = opt.label;
+        btn.addEventListener('click', () => {
+          const cur = Array.isArray(state.answers[q.id]) ? [...state.answers[q.id]] : [];
+          const pos = cur.indexOf(opt.code);
+          if (pos >= 0) {
+            cur.splice(pos, 1);
+          } else {
+            if (opt.exclusive) {
+              cur.length = 0;
+              cur.push(opt.code);
+            } else {
+              // Remove any exclusive option
+              const exclCodes = q.options.filter((o) => o.exclusive).map((o) => o.code);
+              for (let j = cur.length - 1; j >= 0; j--) {
+                if (exclCodes.includes(cur[j])) cur.splice(j, 1);
+              }
+              if (q.maxSelect && cur.length >= q.maxSelect) {
+                showToast(`这一题最多选 ${q.maxSelect} 项哦`);
+                return;
+              }
+              cur.push(opt.code);
+            }
+          }
+          state.answers[q.id] = cur;
+          saveDraft();
+          validationMsg.hidden = true;
+          // Refresh button states in place (zero scroll jump)
+          list.querySelectorAll('.option-btn').forEach((el, idx2) => {
+            const code2 = q.options[idx2].code;
+            const active = cur.includes(code2);
+            el.classList.toggle('selected', active);
+            el.querySelector('.opt-key').textContent = active ? '✓' : '+';
+          });
+        });
+        list.appendChild(btn);
+      });
+      qBody.appendChild(list);
+    } else if (q.type === 'text') {
+      const wrap = document.createElement('div');
+      wrap.className = 'text-input-wrap';
+      const ta = document.createElement('textarea');
+      ta.className = 'open-textarea';
+      ta.maxLength = q.maxLength || 200;
+      ta.placeholder = q.placeholder || '';
+      ta.value = typeof curVal === 'string' ? curVal : '';
+      const counter = document.createElement('div');
+      counter.className = 'char-counter';
+      counter.textContent = `${ta.value.length} / ${ta.maxLength}`;
+      ta.addEventListener('input', () => {
+        state.answers[q.id] = ta.value;
+        counter.textContent = `${ta.value.length} / ${ta.maxLength}`;
+        saveDraft();
+      });
+      wrap.appendChild(ta);
+      wrap.appendChild(counter);
+      qBody.appendChild(wrap);
+    }
+
+    btnPrev.disabled = state.idx === 0;
+    btnNext.textContent = state.idx === total - 1 ? '提交并生成段位签' : '下一题';
+  }
+
+  function validateCurrent() {
+    const q = SCHEMA.questions[state.idx];
+    if (!q.required) return true;
+    const v = state.answers[q.id];
+    const ok = Array.isArray(v) ? v.length > 0 : (v !== undefined && v !== null && String(v).trim() !== '');
+    if (!ok) {
+      validationMsg.textContent = q.type === 'multi' ? '请至少勾选一项再继续。' : '请先点选一个选项再继续。';
+      validationMsg.hidden = false;
+      questionSheet.classList.remove('shake');
+      void questionSheet.offsetWidth;
+      questionSheet.classList.add('shake');
+      return false;
+    }
+    return true;
+  }
+
+  function goNext() {
+    clearTimeout(autoAdvanceTimer);
+    if (!validateCurrent()) return;
+    if (state.idx < SCHEMA.questions.length - 1) {
+      state.idx += 1;
+      saveDraft();
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      finishAndSubmit();
+    }
+  }
+
+  btnPrev.addEventListener('click', () => {
+    clearTimeout(autoAdvanceTimer);
+    if (state.idx > 0) {
+      state.idx -= 1;
+      saveDraft();
+      renderQuestion();
+    }
+  });
+  btnNext.addEventListener('click', () => goNext());
+
+  async function finishAndSubmit() {
+    if (state.submitting) return;
+    state.submitting = true;
+    btnNext.disabled = true;
+    btnNext.textContent = '生成段位签中…';
+
+    const archetype = SCHEMA.computeArchetype(state.answers);
+    const durationSec = Math.max(1, Math.round((Date.now() - (state.startedAt || Date.now())) / 1000));
+    const payload = {
+      answers: state.answers,
+      durationSec,
+      archetype: archetype.id,
+      channel: getChannel(),
+      deviceType: detectDevice(),
+      clientToken: getClientToken()
+    };
+    state.lastRecordPayload = payload;
+
+    renderResultView(archetype, durationSec);
+    await sendPayload(payload);
+    state.submitting = false;
+    btnNext.disabled = false;
+  }
+
+  async function sendPayload(payload) {
+    const banner = $('submitBanner');
+    const bannerText = $('submitBannerText');
+    const retryBtn = $('btnRetrySubmit');
+    banner.classList.remove('error');
+    retryBtn.hidden = true;
+    bannerText.textContent = '正在加密投递匿名答卷到蓝鲸号收集箱…';
+
+    try {
+      const res = await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.message || '提交返回异常');
+      }
+      state.submittedOk = true;
+      state.totalCount = Number(data.totalCount || state.totalCount + 1);
+      clearDraft();
+      bannerText.textContent = `匿名收进去了，你是第 ${state.totalCount} 位测完的群友。`;
+    } catch (err) {
+      banner.classList.add('error');
+      bannerText.textContent = `网络或后端暂未连通（${err.message || '离线预览模式'}），段位签仍可正常保存。`;
+      retryBtn.hidden = false;
+    }
+  }
+
+  $('btnRetrySubmit').addEventListener('click', () => {
+    if (state.lastRecordPayload) sendPayload(state.lastRecordPayload);
+  });
+
+  function renderResultView(arch, durationSec) {
+    viewCover.hidden = true;
+    viewQuiz.hidden = true;
+    viewResult.hidden = false;
+    progressFill.style.width = '100%';
+    mastheadProgress.textContent = '鉴别完成';
+
+    $('resStamp').textContent = arch.stamp;
+    $('resTitle').textContent = arch.name;
+    $('resTagline').textContent = arch.tagline;
+    $('resComment').textContent = arch.comment;
+    $('resThink').innerHTML = `<span class="think-tag">&lt;think&gt;</span>` + escapeHtml(arch.think);
+
+    const q8Text = { '1':'非常排斥','2':'比较排斥','3':'一般中立','4':'比较接受','5':'非常接受' }[state.answers.Q8] || '—';
+    const q9Text = { '1':'明显下降','2':'略微下降','3':'基本不变','4':'完全无所谓' }[state.answers.Q9] || '—';
+    const q10Text = { '1':'非常出戏','2':'有些违和','3':'只看事实','4':'觉得新颖' }[state.answers.Q10] || '—';
+
+    $('resMetrics').innerHTML = `
+      <div class="metric-tile"><span>明牌AI早报接受度</span><strong>${q8Text}（${state.answers.Q8 || '-'}/5）</strong></div>
+      <div class="metric-tile"><span>隐藏标注后的信任变化</span><strong>${q9Text}</strong></div>
+      <div class="metric-tile"><span>严肃新闻虚拟主播态度</span><strong>${q10Text}</strong></div>
+      <div class="metric-tile"><span>本次鉴别用时</span><strong>${durationSec} 秒</strong></div>
+    `;
+
+    drawSharePoster(arch, q8Text, q9Text, q10Text);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function drawSharePoster(arch, q8Text, q9Text, q10Text) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 750;
+    canvas.height = 1020;
+    const ctx = canvas.getContext('2d');
+
+    // Paper backdrop
+    ctx.fillStyle = '#F6F8FC';
+    ctx.fillRect(0, 0, 750, 1020);
+    // Subtle dots
+    ctx.fillStyle = 'rgba(30, 86, 160, 0.08)';
+    for (let y = 20; y < 1020; y += 26) {
+      for (let x = 20; x < 750; x += 26) {
+        ctx.fillRect(x, y, 2, 2);
+      }
+    }
+
+    // Main framed editorial card
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(36, 36, 678, 948);
+    ctx.strokeStyle = '#132238';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(36, 36, 678, 948);
+
+    // Top masthead bar
+    ctx.fillStyle = '#132238';
+    ctx.fillRect(36, 36, 678, 74);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 24px "Microsoft YaHei", "PingFang SC", sans-serif';
+    ctx.fillText('蓝鲸号新闻社 · AI新闻鉴别段位签', 68, 82);
+
+    // Stamp
+    ctx.strokeStyle = arch.accent || '#1E56A0';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(68, 138, 188, 38);
+    ctx.fillStyle = arch.accent || '#1E56A0';
+    ctx.font = '700 20px monospace';
+    ctx.fillText(arch.stamp, 84, 164);
+
+    // Archetype title
+    ctx.fillStyle = '#132238';
+    ctx.font = '800 54px "Source Han Serif SC", "STSong", "Microsoft YaHei", serif';
+    ctx.fillText(arch.name, 68, 250);
+
+    ctx.fillStyle = arch.accent || '#1E56A0';
+    ctx.font = '700 24px "Microsoft YaHei", "PingFang SC", sans-serif';
+    wrapText(ctx, arch.tagline, 68, 298, 400, 34);
+
+    // Rule
+    ctx.strokeStyle = '#D6E0EE';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(68, 382);
+    ctx.lineTo(682, 382);
+    ctx.stroke();
+
+    // Comment
+    ctx.fillStyle = '#314561';
+    ctx.font = '400 24px "Microsoft YaHei", "PingFang SC", sans-serif';
+    wrapText(ctx, arch.comment, 68, 430, 610, 38);
+
+    // Think box
+    ctx.fillStyle = '#EEF3FA';
+    ctx.fillRect(68, 594, 614, 114);
+    ctx.fillStyle = '#1E56A0';
+    ctx.fillRect(68, 594, 6, 114);
+    ctx.font = '700 20px monospace';
+    ctx.fillText('<think> 小鲸鱼顺手记一笔：', 92, 628);
+    ctx.fillStyle = '#435670';
+    ctx.font = '400 22px "Microsoft YaHei", "PingFang SC", sans-serif';
+    wrapText(ctx, arch.think, 92, 664, 566, 32);
+
+    // Three contrast readouts
+    const tiles = [
+      ['明牌AI早报', q8Text],
+      ['藏字信任度', q9Text],
+      ['严肃虚拟主播', q10Text]
+    ];
+    tiles.forEach((t, i) => {
+      const tx = 68 + i * 210;
+      ctx.fillStyle = '#FAFBFD';
+      ctx.fillRect(tx, 740, 194, 108);
+      ctx.strokeStyle = '#D6E0EE';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(tx, 740, 194, 108);
+      ctx.fillStyle = '#6B7E99';
+      ctx.font = '400 19px "Microsoft YaHei", "PingFang SC", sans-serif';
+      ctx.fillText(t[0], tx + 16, 778);
+      ctx.fillStyle = '#132238';
+      ctx.font = '700 25px "Microsoft YaHei", "PingFang SC", sans-serif';
+      ctx.fillText(t[1], tx + 16, 820);
+    });
+
+    // Footer line
+    ctx.fillStyle = '#6B7E99';
+    ctx.font = '400 20px "Microsoft YaHei", "PingFang SC", sans-serif';
+    ctx.fillText('90秒测出你的AI新闻鉴真段位 · 欢迎发群里拉同好一起测', 68, 938);
+
+    // Draw Feiyu sprite top-right
+    const img = new Image();
+    img.onload = () => {
+      const drawH = 236;
+      const drawW = (img.width / img.height) * drawH;
+      ctx.drawImage(img, 680 - drawW, 128, drawW, drawH);
+      state.posterDataUrl = canvas.toDataURL('image/png');
+      $('posterPreview').src = state.posterDataUrl;
+    };
+    img.onerror = () => {
+      state.posterDataUrl = canvas.toDataURL('image/png');
+      $('posterPreview').src = state.posterDataUrl;
+    };
+    img.src = './assets/feiyu_point.png';
+  }
+
+  function wrapText(ctx, text, x, y, maxW, lineH) {
+    const noStart = new Set(['，','。','、','；','：','！','？','）','》','」','】','—','.',',','!','?']);
+    let line = '';
+    let curY = y;
+    const chars = Array.from(text);
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxW && line) {
+        if (noStart.has(ch) && line.length > 1) {
+          // Pull last non-punctuation char to next line with punctuation (kinsoku)
+          const tail = line.slice(-1);
+          ctx.fillText(line.slice(0, -1), x, curY);
+          line = tail + ch;
+        } else {
+          ctx.fillText(line, x, curY);
+          line = ch;
+        }
+        curY += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, curY);
+  }
+
+  $('btnDownloadPoster').addEventListener('click', () => {
+    if (!state.posterDataUrl) return;
+    const a = document.createElement('a');
+    a.href = state.posterDataUrl;
+    a.download = 'AI新闻鉴真段位签.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('已开始下载段位签图片');
+  });
+
+  $('btnCopyShare').addEventListener('click', async () => {
+    const shareUrl = window.location.origin + window.location.pathname;
+    const title = $('resTitle').textContent;
+    const text = `刚帮小鲸鱼做了90秒「AI新闻鉴别小测」，测出我的段位是【${title}】！你也来测测自己对AI早报、藏字配图和虚拟主播有多敏锐：${shareUrl}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('已复制分享文案，直接粘贴发群即可');
+    } catch (_) {
+      showToast('请长按复制浏览器地址栏链接分享');
+    }
+  });
+
+  $('btnRestart').addEventListener('click', () => {
+    clearDraft();
+    state.idx = 0;
+    state.answers = {};
+    state.startedAt = Date.now();
+    state.submittedOk = false;
+    enterQuiz();
+  });
+})();
+</script>
+</body>
+</html>
