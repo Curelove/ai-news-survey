@@ -1,11 +1,16 @@
 /**
- * Tencent EdgeOne Pages Edge Function: GET /api/stats
- * Returns public anonymous counts only (zero individual records).
+ * Tencent EdgeOne Makers Edge Function: GET /api/stats
+ * Returns public anonymous total count & archetype distribution (zero PII / records).
  */
-function resolveKV(context) {
-  if (typeof SURVEY_KV !== 'undefined' && SURVEY_KV) return SURVEY_KV;
-  if (context && context.env && context.env.SURVEY_KV) return context.env.SURVEY_KV;
-  return null;
+import { getStore } from '@edgeone/pages-blob';
+
+const STORE_NAME = 'ai-news-survey-v1';
+
+function resolveStore(context) {
+  if (context && context.env && context.env.__LOCAL_BLOB_STORE) {
+    return context.env.__LOCAL_BLOB_STORE;
+  }
+  return getStore({ name: STORE_NAME, consistency: 'strong' });
 }
 
 export async function onRequestGet(context) {
@@ -16,33 +21,24 @@ export async function onRequestGet(context) {
   };
 
   try {
-    const kv = resolveKV(context);
-    if (!kv) {
-      return new Response(
-        JSON.stringify({ ok: true, mode: 'unbound', total: 0, archetypes: {} }),
-        { status: 200, headers }
-      );
-    }
-
-    let summary = { total: 0, valid: 0, archetypes: {} };
-    const raw = await kv.get('meta:summary');
-    if (raw) {
-      try {
-        summary = JSON.parse(raw);
-      } catch (_) {}
-    }
+    const store = resolveStore(context);
+    let summary = { total: 0, archetypes: {} };
+    try {
+      const existing = await store.get('meta/summary.json', { type: 'json', consistency: 'strong' });
+      if (existing && typeof existing === 'object') summary = existing;
+    } catch (_) {}
 
     return new Response(
       JSON.stringify({
         ok: true,
-        total: summary.total || 0,
+        total: Number(summary.total || 0),
         archetypes: summary.archetypes || {}
       }),
       { status: 200, headers }
     );
   } catch (err) {
     return new Response(
-      JSON.stringify({ ok: false, error: String(err && err.message || err) }),
+      JSON.stringify({ ok: false, error: String((err && err.message) || err) }),
       { status: 500, headers }
     );
   }

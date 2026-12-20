@@ -1,11 +1,16 @@
 /**
- * Tencent EdgeOne Pages Edge Function: POST /api/submit
- * Bind a KV Namespace named `SURVEY_KV` in EdgeOne Pages Console.
+ * Tencent EdgeOne Makers Edge Function: POST /api/submit
+ * Uses zero-config @edgeone/pages-blob (auto-provisioned, strong consistency, 1GB free).
  */
-function resolveKV(context) {
-  if (typeof SURVEY_KV !== 'undefined' && SURVEY_KV) return SURVEY_KV;
-  if (context && context.env && context.env.SURVEY_KV) return context.env.SURVEY_KV;
-  return null;
+import { getStore } from '@edgeone/pages-blob';
+
+const STORE_NAME = 'ai-news-survey-v1';
+
+function resolveStore(context) {
+  if (context && context.env && context.env.__LOCAL_BLOB_STORE) {
+    return context.env.__LOCAL_BLOB_STORE;
+  }
+  return getStore({ name: STORE_NAME, consistency: 'strong' });
 }
 
 function corsHeaders() {
@@ -24,18 +29,7 @@ export async function onRequestOptions() {
 
 export async function onRequestPost(context) {
   try {
-    const kv = resolveKV(context);
-    if (!kv) {
-      return new Response(
-        JSON.stringify({
-          ok: false,
-          error: 'KV_NOT_BOUND',
-          message: '尚未在 EdgeOne Pages 控制台绑定名为 SURVEY_KV 的 KV 存储空间。'
-        }),
-        { status: 503, headers: corsHeaders() }
-      );
-    }
-
+    const store = resolveStore(context);
     const body = await context.request.json();
     const answers = body && typeof body.answers === 'object' ? body.answers : null;
     if (!answers) {
@@ -101,13 +95,13 @@ export async function onRequestPost(context) {
       answers: sanitizedAnswers
     };
 
-    await kv.put(`resp:${recordId}`, JSON.stringify(record));
+    await store.setJSON(`responses/${recordId}.json`, record);
 
-    // Update lightweight aggregate summary (best-effort)
+    // Update lightweight summary (best-effort; exact list always authoritative)
     let summary = { total: 0, valid: 0, archetypes: {}, channels: {} };
     try {
-      const raw = await kv.get('meta:summary');
-      if (raw) summary = JSON.parse(raw);
+      const existing = await store.get('meta/summary.json', { type: 'json', consistency: 'strong' });
+      if (existing && typeof existing === 'object') summary = existing;
     } catch (_) {}
 
     summary.total = (summary.total || 0) + 1;
@@ -118,7 +112,7 @@ export async function onRequestPost(context) {
     summary.channels[channel] = (summary.channels[channel] || 0) + 1;
     summary.updated_bj = bjTime;
 
-    await kv.put('meta:summary', JSON.stringify(summary));
+    await store.setJSON('meta/summary.json', summary);
 
     return new Response(
       JSON.stringify({
@@ -131,7 +125,7 @@ export async function onRequestPost(context) {
     );
   } catch (err) {
     return new Response(
-      JSON.stringify({ ok: false, error: 'SERVER_ERROR', message: String(err && err.message || err) }),
+      JSON.stringify({ ok: false, error: 'SERVER_ERROR', message: String((err && err.message) || err) }),
       { status: 500, headers: corsHeaders() }
     );
   }

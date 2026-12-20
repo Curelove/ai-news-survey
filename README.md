@@ -1,3 +1,3 @@
 # AI News Interactive Survey
 
-Static frontend + EdgeOne Pages Edge Functions (`SURVEY_KV`).
+Static frontend + EdgeOne Makers Edge Functions (`@edgeone/pages-blob`).
