@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>蓝鲸号特快 · AI新闻鉴别小测</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E56A0'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='sans-serif' fill='%23ffffff' font-weight='700'%3E%E9%B2%B8%3C/text%3E%3C/svg%3E">
-<meta name="description" content="90秒互动小测：看看你面对澎湃新闻等主流媒体的AI早报、AI配图与虚拟主播时，属于哪一档鉴真段位。">
+<meta name="description" content="2分钟互动小测：看看你面对澎湃新闻等主流媒体的AI早报、AI配图与虚拟主播时，属于哪一档鉴真段位。">
 <style>
 [hidden] { display: none !important; }
 
@@ -657,6 +657,22 @@ html, body {
   font-size: 13px;
   font-weight: 600;
 }
+.screen-confirm-box {
+  margin: -8px 0 18px;
+  padding: 14px 16px;
+  background: #FFF9EC;
+  border: 1.5px solid #D97706;
+  border-left: 4px solid #D97706;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.screen-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
 
 .q-footer {
   display: flex;
@@ -766,6 +782,203 @@ html, body {
   font-size: 12px;
   color: var(--ink-mute);
   margin-top: 9px;
+}
+.poster-preview-wrap img {
+  cursor: zoom-in;
+}
+
+/* Voice + Animated Sprite Editorial Stage */
+.voice-stage {
+  border: 1.5px solid var(--ink);
+  background: var(--sheet-tint);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.voice-avatar-box {
+  width: 88px;
+  height: 98px;
+  background: #FFFFFF;
+  border: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.voice-sprite {
+  width: 78px;
+  height: auto;
+  display: block;
+  transform-origin: center 85%;
+  transform: translateY(var(--talk-y, 0px)) scale(var(--talk-sx, 1), var(--talk-sy, 1)) rotate(var(--talk-rot, 0deg));
+  transition: transform 0.06s linear;
+  filter: drop-shadow(0 5px 8px rgba(19, 34, 56, 0.14));
+}
+.voice-stage.fallback-talk .voice-sprite {
+  animation: spriteTalkFallback 0.42s ease-in-out infinite alternate;
+}
+@keyframes spriteTalkFallback {
+  0% { transform: translateY(0px) scale(1, 1) rotate(-1.5deg); }
+  50% { transform: translateY(-4px) scale(1.03, 0.98) rotate(1.5deg); }
+  100% { transform: translateY(-2px) scale(0.98, 1.04) rotate(-0.8deg); }
+}
+.voice-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.voice-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--whale);
+}
+.voice-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+}
+.voice-bars i {
+  display: block;
+  width: 3px;
+  height: 4px;
+  background: var(--whale);
+  opacity: 0.35;
+  transition: height 0.07s linear, opacity 0.15s ease;
+}
+.voice-stage.speaking .voice-bars i {
+  opacity: 1;
+}
+.voice-stage.fallback-talk .voice-bars i:nth-child(1) { animation: barPulse 0.36s ease-in-out infinite alternate; }
+.voice-stage.fallback-talk .voice-bars i:nth-child(2) { animation: barPulse 0.28s 0.08s ease-in-out infinite alternate; }
+.voice-stage.fallback-talk .voice-bars i:nth-child(3) { animation: barPulse 0.40s 0.14s ease-in-out infinite alternate; }
+.voice-stage.fallback-talk .voice-bars i:nth-child(4) { animation: barPulse 0.32s 0.05s ease-in-out infinite alternate; }
+.voice-stage.fallback-talk .voice-bars i:nth-child(5) { animation: barPulse 0.38s 0.11s ease-in-out infinite alternate; }
+@keyframes barPulse {
+  from { height: 4px; }
+  to { height: 15px; }
+}
+.voice-sub {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin: 0 0 9px;
+  line-height: 1.5;
+}
+.voice-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.btn-voice {
+  appearance: none;
+  border: 1.5px solid var(--ink);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 6px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-voice.active {
+  background: var(--whale);
+  color: #FFFFFF;
+}
+.voice-credit {
+  font-size: 11px;
+  color: var(--ink-mute);
+  margin-top: 6px;
+}
+
+/* Live Q18 Personalized AI Reply Card */
+.ai-reply-card {
+  border: 1.5px solid var(--whale);
+  background: #FFFFFF;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+.ai-reply-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ai-reply-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--whale);
+  letter-spacing: 0.02em;
+}
+.ai-reply-status {
+  font-size: 12px;
+  color: var(--ink-mute);
+}
+.ai-reply-quote {
+  font-size: 12.5px;
+  color: var(--ink-mute);
+  border-left: 2px solid var(--rule);
+  padding-left: 8px;
+  margin: 0 0 8px;
+}
+.ai-reply-think {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  background: var(--sheet-tint);
+  padding: 7px 10px;
+  margin-bottom: 8px;
+}
+.ai-reply-text {
+  font-size: 14.5px;
+  color: var(--ink);
+  font-weight: 600;
+  margin: 0 0 10px;
+  line-height: 1.65;
+}
+
+/* Fullscreen Poster Save Lightbox (WeChat / Mobile safe long-press save) */
+.poster-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.86);
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.poster-modal[hidden] {
+  display: none;
+}
+.poster-modal-tip {
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.poster-modal-img {
+  max-width: min(92vw, 440px);
+  max-height: 76vh;
+  width: auto;
+  height: auto;
+  border: 2px solid #FFFFFF;
+  display: block;
+}
+.poster-modal-actions {
+  margin-top: 14px;
+  display: flex;
+  gap: 10px;
 }
 
 .toast {
@@ -900,19 +1113,19 @@ html, body {
   <!-- 1. COVER VIEW -->
   <section id="viewCover" class="cover-spread" aria-label="问卷封面">
     <div>
-      <div class="cover-kicker">90秒匿名互动小测 · 受众态度调研</div>
+      <div class="cover-kicker">约2分钟匿名互动小测 · 成年受众态度调研</div>
       <h1 class="cover-h1">刷到 <em>AI写的新闻</em> 时，<br>当场识破，还是直接滑走？</h1>
       <p class="cover-lead">
-        澎湃新闻等主流媒体已经上线AI早晚报、AI配图和虚拟主播。花 90 秒点完 18 道轻快小题，测出你的「AI新闻鉴真段位」，顺手带走一张小鲸鱼评语段位签。
+        澎湃新闻等主流媒体已经上线AI早晚报、AI配图和虚拟主播。花约 2 分钟点完 28 道轻快小题（单选与打分点完自动翻页），测出你的「AI新闻鉴真段位」，带走一张小鲸鱼评语段位签与有声点评。
       </p>
       <div class="think-note">
         <span class="think-tag">&lt;think&gt;</span>
-        新闻社居然在名牌上给我写了「大肥鱼」，记仇了。算了，事已至此先吃饭吧——收完这波匿名答卷管两盆大白米饭，按第一反应随便点就行。
+        新闻社居然在名牌上给我写了「大肥鱼」，记仇了。算了，事已至此先吃饭吧——收完这波分年龄层匿名答卷管两盆大白米饭，按第一反应轻松点就行。
       </div>
       <div class="cover-facts">
-        <div class="fact-cell"><strong>18 题</strong><span>单屏轻点 · 零废话</span></div>
-        <div class="fact-cell"><strong>约 90 秒</strong><span>全平台直填</span></div>
-        <div class="fact-cell"><strong>全匿名</strong><span>仅用于统计分析</span></div>
+        <div class="fact-cell"><strong>28 题</strong><span>单屏轻点 · 自动翻页</span></div>
+        <div class="fact-cell"><strong>约 2 分钟</strong><span>手机电脑全直填</span></div>
+        <div class="fact-cell"><strong>全匿名</strong><span>仅用于学术统计</span></div>
       </div>
       <div class="cover-actions">
         <button id="btnStart" class="btn-primary" type="button">
@@ -958,7 +1171,7 @@ html, body {
     <article id="questionSheet" class="question-sheet">
       <div class="q-meta-row">
         <span id="qSectionLabel" class="q-section-label">先认个脸熟</span>
-        <span id="qNumBadge" class="q-num-badge">01 / 18</span>
+        <span id="qNumBadge" class="q-num-badge">01 / 28</span>
       </div>
       <div id="sceneVignette" class="scene-vignette" hidden>
         <div class="scene-top">
@@ -971,6 +1184,13 @@ html, body {
       <h2 id="qStem" class="q-stem"></h2>
       <p id="qHint" class="q-hint" hidden></p>
       <div id="qBody"></div>
+      <div id="screenConfirmBox" class="screen-confirm-box" hidden>
+        <div id="screenConfirmText"></div>
+        <div class="screen-confirm-actions">
+          <button id="btnConfirmScreenOut" class="btn-primary" type="button">确认结束并领路过签</button>
+          <button id="btnCancelScreenOut" class="btn-secondary" type="button">我点错了，换个选项</button>
+        </div>
+      </div>
       <div id="validationMsg" class="validation-msg" hidden></div>
       <div class="q-footer">
         <button id="btnPrev" class="btn-secondary" type="button">上一题</button>
@@ -988,6 +1208,36 @@ html, body {
       <p id="resComment" class="result-comment"></p>
       <div class="think-note" id="resThink"></div>
 
+      <div id="voiceStage" class="voice-stage" aria-label="小鲸鱼有声点评">
+        <div class="voice-avatar-box">
+          <img id="voiceSprite" class="voice-sprite" src="./assets/feiyu_point.webp" alt="正在开口点评的小鲸鱼">
+        </div>
+        <div>
+          <div class="voice-meta-row">
+            <span id="voiceLabel" class="voice-label">小鲸鱼有声点评</span>
+            <span class="voice-bars" id="voiceBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <p id="voiceSub" class="voice-sub">点下面按钮，听小鲸鱼亲口锐评你的段位，立绘会跟着声音动起来。</p>
+          <div class="voice-btn-row">
+            <button id="btnPlayArchVoice" class="btn-voice" type="button">▶ 播放段位语音</button>
+          </div>
+          <div class="voice-credit">声源致谢：星落落_oi / 尹紫鹭幻想社（仅限课程非商用调研）</div>
+        </div>
+      </div>
+
+      <div id="liveAiCard" class="ai-reply-card" hidden aria-live="polite">
+        <div class="ai-reply-head">
+          <span class="ai-reply-badge">小鲸鱼刚看完你的留言 · 专属回复</span>
+          <span id="aiReplyStatus" class="ai-reply-status">连接中…</span>
+        </div>
+        <p id="aiReplyQuote" class="ai-reply-quote"></p>
+        <div id="aiReplyThink" class="ai-reply-think" hidden></div>
+        <p id="aiReplyText" class="ai-reply-text" hidden></p>
+        <div class="voice-btn-row">
+          <button id="btnPlayAiVoice" class="btn-voice" type="button" hidden>▶ 播放专属留言语音</button>
+        </div>
+      </div>
+
       <div id="submitBanner" class="status-banner">
         <span id="submitBannerText">正在保存本次匿名答卷…</span>
         <button id="btnRetrySubmit" class="btn-secondary" type="button" hidden>重试提交</button>
@@ -997,6 +1247,7 @@ html, body {
 
       <div class="result-actions">
         <button id="btnDownloadPoster" class="btn-primary" type="button">下载段位签图片</button>
+        <button id="btnZoomPoster" class="btn-secondary" type="button">放大长按保存</button>
         <button id="btnCopyShare" class="btn-secondary" type="button">复制分享文案给同好</button>
         <button id="btnRestart" class="btn-secondary" type="button">再测一次</button>
       </div>
@@ -1004,19 +1255,29 @@ html, body {
 
     <div class="poster-preview-wrap">
       <img id="posterPreview" alt="专属AI新闻鉴真段位签">
-      <div class="poster-tip">手机/平板可直接长按上方卡片保存图片，发群里拉同好一起测</div>
+      <div class="poster-tip">点击按钮直接下载；微信或手机端也可点击放大后长按图片保存到相册</div>
     </div>
   </section>
 </main>
 
+<div id="posterModal" class="poster-modal" hidden role="dialog" aria-modal="true" aria-label="长按保存段位签">
+  <div id="posterModalTip" class="poster-modal-tip">长按下方段位签图片，选择「保存到手机 / 保存图片」</div>
+  <img id="posterModalImg" class="poster-modal-img" alt="高清段位签预览">
+  <div class="poster-modal-actions">
+    <a id="posterModalDlLink" class="btn-primary" style="text-decoration:none;display:none" download="AI新闻鉴真段位签.png">直接保存原图</a>
+    <button id="btnClosePosterModal" class="btn-secondary" type="button">关闭预览</button>
+  </div>
+</div>
+
+<audio id="feiyuAudio" crossorigin="anonymous" preload="none"></audio>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="./assets/survey_schema.js"></script>
 <script>
 (function () {
   const SCHEMA = window.SURVEY_SCHEMA;
-  const DRAFT_KEY = 'pengpai_ai_survey_draft_v1';
-  const TOKEN_KEY = 'pengpai_ai_survey_client_token_v1';
+  const DRAFT_KEY = 'pengpai_ai_survey_draft_v2';
+  const TOKEN_KEY = 'pengpai_ai_survey_client_token_v2';
 
   const POSE_MAP = {
     idle: { src: './assets/feiyu_idle.webp', fallback: './assets/feiyu_idle.png', mood: '抱盆摸鱼中' },
@@ -1050,12 +1311,20 @@ html, body {
     idx: 0,
     startedAt: 0,
     answers: {},
+    pendingScreenReason: '',
     thinkOpen: window.innerWidth > 860,
     submitting: false,
     submittedOk: false,
     lastRecordPayload: null,
     totalCount: 0,
-    posterDataUrl: ''
+    posterDataUrl: '',
+    posterViewUrl: '',
+    posterDownloadUrl: '',
+    posterUploadPromise: null,
+    currentArchId: 'pragmatist',
+    aiAudioUrl: '',
+    aiPollTimer: null,
+    activeAudioKind: ''
   };
 
   // DOM refs
@@ -1085,6 +1354,10 @@ html, body {
   const qStem = $('qStem');
   const qHint = $('qHint');
   const qBody = $('qBody');
+  const screenConfirmBox = $('screenConfirmBox');
+  const screenConfirmText = $('screenConfirmText');
+  const btnConfirmScreenOut = $('btnConfirmScreenOut');
+  const btnCancelScreenOut = $('btnCancelScreenOut');
   const validationMsg = $('validationMsg');
   const btnPrev = $('btnPrev');
   const btnNext = $('btnNext');
@@ -1253,6 +1526,8 @@ html, body {
     }
 
     validationMsg.hidden = true;
+    screenConfirmBox.hidden = true;
+    state.pendingScreenReason = '';
     qBody.innerHTML = '';
 
     const curVal = state.answers[q.id];
@@ -1273,8 +1548,18 @@ html, body {
           list.querySelectorAll('.option-btn').forEach((el) => el.classList.remove('selected'));
           btn.classList.add('selected');
           validationMsg.hidden = true;
+          if (opt.screenOut) {
+            state.pendingScreenReason = opt.screenOut;
+            screenConfirmText.textContent = opt.screenOut === 'no_news'
+              ? '小鲸鱼提醒：本次调研主要面向平时会浏览新闻的读者。选这一项会提前结束小测并记为甄别样本，确认按真实情况提交吗？'
+              : '小鲸鱼提醒：本次调研主要面向 18 岁及以上成年受众。选这一项会提前结束小测并记为甄别样本，确认按真实情况提交吗？';
+            screenConfirmBox.hidden = false;
+            return;
+          }
+          screenConfirmBox.hidden = true;
+          state.pendingScreenReason = '';
           if (state.idx < total - 1) {
-            autoAdvanceTimer = setTimeout(() => goNext(), 240);
+            autoAdvanceTimer = setTimeout(() => goNext(), 220);
           }
         });
         list.appendChild(btn);
@@ -1395,9 +1680,28 @@ html, body {
     return true;
   }
 
+  btnCancelScreenOut.addEventListener('click', () => {
+    const q = SCHEMA.questions[state.idx];
+    delete state.answers[q.id];
+    state.pendingScreenReason = '';
+    screenConfirmBox.hidden = true;
+    saveDraft();
+    renderQuestion();
+  });
+
+  btnConfirmScreenOut.addEventListener('click', () => {
+    if (state.pendingScreenReason) {
+      finishScreenedOut(state.pendingScreenReason);
+    }
+  });
+
   function goNext() {
     clearTimeout(autoAdvanceTimer);
     if (!validateCurrent()) return;
+    if (state.pendingScreenReason) {
+      finishScreenedOut(state.pendingScreenReason);
+      return;
+    }
     if (state.idx < SCHEMA.questions.length - 1) {
       state.idx += 1;
       saveDraft();
@@ -1406,6 +1710,27 @@ html, body {
     } else {
       finishAndSubmit();
     }
+  }
+
+  async function finishScreenedOut(reason) {
+    if (state.submitting) return;
+    state.submitting = true;
+    const arch = SCHEMA.archetypes.screened;
+    const durationSec = Math.max(1, Math.round((Date.now() - (state.startedAt || Date.now())) / 1000));
+    const payload = {
+      answers: state.answers,
+      durationSec,
+      screenedOut: true,
+      screenReason: reason,
+      archetype: 'screened',
+      channel: getChannel(),
+      deviceType: detectDevice(),
+      clientToken: getClientToken()
+    };
+    state.lastRecordPayload = payload;
+    renderResultView(arch, durationSec, true, reason);
+    await sendPayload(payload);
+    state.submitting = false;
   }
 
   btnPrev.addEventListener('click', () => {
@@ -1436,8 +1761,9 @@ html, body {
     };
     state.lastRecordPayload = payload;
 
-    renderResultView(archetype, durationSec);
-    await sendPayload(payload);
+    renderResultView(archetype, durationSec, false, '');
+    const submitRes = await sendPayload(payload);
+    triggerLiveAiReply(state.answers.Q28 || '', archetype, submitRes);
     state.submitting = false;
     btnNext.disabled = false;
   }
@@ -1464,10 +1790,12 @@ html, body {
       state.totalCount = Number(data.totalCount || state.totalCount + 1);
       clearDraft();
       bannerText.textContent = `匿名收进去了，你是第 ${state.totalCount} 位测完的群友。`;
+      return data;
     } catch (err) {
       banner.classList.add('error');
       bannerText.textContent = `网络或后端暂未连通（${err.message || '离线预览模式'}），段位签仍可正常保存。`;
       retryBtn.hidden = false;
+      return null;
     }
   }
 
@@ -1475,12 +1803,12 @@ html, body {
     if (state.lastRecordPayload) sendPayload(state.lastRecordPayload);
   });
 
-  function renderResultView(arch, durationSec) {
+  function renderResultView(arch, durationSec, isScreened, screenReason) {
     viewCover.hidden = true;
     viewQuiz.hidden = true;
     viewResult.hidden = false;
     progressFill.style.width = '100%';
-    mastheadProgress.textContent = '鉴别完成';
+    mastheadProgress.textContent = isScreened ? '甄别完成' : '鉴别完成';
 
     $('resStamp').textContent = arch.stamp;
     $('resTitle').textContent = arch.name;
@@ -1488,18 +1816,40 @@ html, body {
     $('resComment').textContent = arch.comment;
     $('resThink').innerHTML = `<span class="think-tag">&lt;think&gt;</span>` + escapeHtml(arch.think);
 
-    const q8Text = { '1':'非常排斥','2':'比较排斥','3':'一般中立','4':'比较接受','5':'非常接受' }[state.answers.Q8] || '—';
-    const q9Text = { '1':'明显下降','2':'略微下降','3':'基本不变','4':'完全无所谓' }[state.answers.Q9] || '—';
-    const q10Text = { '1':'非常出戏','2':'有些违和','3':'只看事实','4':'觉得新颖' }[state.answers.Q10] || '—';
+    state.currentArchId = arch.id || 'pragmatist';
+    state.aiAudioUrl = '';
+    clearTimeout(state.aiPollTimer);
+    stopFeiyuAudio();
+    $('liveAiCard').hidden = true;
+    $('voiceStage').hidden = Boolean(isScreened);
+    $('btnPlayArchVoice').textContent = '▶ 播放段位语音';
+    $('btnPlayArchVoice').classList.remove('active');
+    $('voiceSub').textContent = '点下面按钮，听小鲸鱼亲口锐评你的段位，立绘会跟着声音动起来。';
+    $('voiceSprite').src = './assets/feiyu_point.webp';
+
+    if (isScreened) {
+      const reasonTxt = screenReason === 'no_news' ? '平时几乎不看新闻' : '年龄未满 18 岁';
+      $('resMetrics').innerHTML = `
+        <div class="metric-tile"><span>样本状态</span><strong>已完成前置甄别</strong></div>
+        <div class="metric-tile"><span>甄别说明</span><strong>${reasonTxt}</strong></div>
+      `;
+      drawSharePoster(arch, '前置甄别', '如实作答', '感谢捧场');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const q9Text = { '1':'非常排斥','2':'比较排斥','3':'一般中立','4':'比较接受','5':'非常接受' }[state.answers.Q9] || '—';
+    const q10Text = { '1':'明显下降','2':'略微下降','3':'基本不变','4':'完全无所谓' }[state.answers.Q10] || '—';
+    const q11Text = { '1':'非常出戏','2':'有些违和','3':'只看事实','4':'觉得新颖' }[state.answers.Q11] || '—';
 
     $('resMetrics').innerHTML = `
-      <div class="metric-tile"><span>明牌AI早报接受度</span><strong>${q8Text}（${state.answers.Q8 || '-'}/5）</strong></div>
-      <div class="metric-tile"><span>隐藏标注后的信任变化</span><strong>${q9Text}</strong></div>
-      <div class="metric-tile"><span>严肃新闻虚拟主播态度</span><strong>${q10Text}</strong></div>
+      <div class="metric-tile"><span>明牌AI早报接受度</span><strong>${q9Text}（${state.answers.Q9 || '-'}/5）</strong></div>
+      <div class="metric-tile"><span>隐藏标注后的信任变化</span><strong>${q10Text}</strong></div>
+      <div class="metric-tile"><span>严肃新闻虚拟主播态度</span><strong>${q11Text}</strong></div>
       <div class="metric-tile"><span>本次鉴别用时</span><strong>${durationSec} 秒</strong></div>
     `;
 
-    drawSharePoster(arch, q8Text, q9Text, q10Text);
+    drawSharePoster(arch, q9Text, q10Text, q11Text);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1603,22 +1953,302 @@ html, body {
     // Footer line
     ctx.fillStyle = '#6B7E99';
     ctx.font = '400 20px "Microsoft YaHei", "PingFang SC", sans-serif';
-    ctx.fillText('90秒测出你的AI新闻鉴真段位 · 欢迎发群里拉同好一起测', 68, 938);
+    ctx.fillText('2分钟测出你的AI新闻鉴真段位 · 欢迎转发给朋友一起测', 68, 938);
 
     // Draw Feiyu sprite top-right
+    state.posterViewUrl = '';
+    state.posterDownloadUrl = '';
+    state.posterUploadPromise = null;
+    const finalizePoster = () => {
+      state.posterDataUrl = canvas.toDataURL('image/png');
+      $('posterPreview').src = state.posterDataUrl;
+      state.posterUploadPromise = uploadPosterToServer(state.posterDataUrl);
+    };
     const img = new Image();
     img.onload = () => {
       const drawH = 236;
       const drawW = (img.width / img.height) * drawH;
       ctx.drawImage(img, 680 - drawW, 128, drawW, drawH);
-      state.posterDataUrl = canvas.toDataURL('image/png');
-      $('posterPreview').src = state.posterDataUrl;
+      finalizePoster();
     };
-    img.onerror = () => {
-      state.posterDataUrl = canvas.toDataURL('image/png');
-      $('posterPreview').src = state.posterDataUrl;
-    };
+    img.onerror = () => finalizePoster();
     img.src = './assets/feiyu_point.png';
+  }
+
+  async function uploadPosterToServer(dataUrl) {
+    try {
+      const res = await fetch('/api/poster', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dataUrl })
+      });
+      const data = await res.json();
+      if (res.ok && data && data.ok && data.viewUrl) {
+        state.posterViewUrl = data.viewUrl;
+        state.posterDownloadUrl = data.downloadUrl || (data.viewUrl + '?dl=1');
+        // Replace data: URL on <img> with real HTTPS URL so QQ/WeChat/Bilibili long-press save works natively!
+        $('posterPreview').src = state.posterViewUrl;
+        return data;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  // ==================== VOICE & LIVE TALKING SPRITE ENGINE ====================
+  const feiyuAudio = $('feiyuAudio');
+  const voiceStage = $('voiceStage');
+  const voiceSprite = $('voiceSprite');
+  const voiceBars = Array.from($('voiceBars').querySelectorAll('i'));
+  let audioCtx = null;
+  let analyser = null;
+  let mediaSrcNode = null;
+  let animRafId = 0;
+  let lastPoseSwapMs = 0;
+  const TALK_POSES = ['./assets/feiyu_point.webp', './assets/feiyu_idle.webp', './assets/feiyu_react.webp'];
+
+  function setupAnalyserIfPossible() {
+    if (analyser) return true;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      audioCtx = new AC();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      analyser.smoothingTimeConstant = 0.65;
+      mediaSrcNode = audioCtx.createMediaElementSource(feiyuAudio);
+      mediaSrcNode.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      return true;
+    } catch (_) {
+      analyser = null;
+      return false;
+    }
+  }
+
+  function resetSpritePose() {
+    cancelAnimationFrame(animRafId);
+    voiceStage.classList.remove('speaking', 'fallback-talk');
+    voiceSprite.style.setProperty('--talk-y', '0px');
+    voiceSprite.style.setProperty('--talk-sx', '1');
+    voiceSprite.style.setProperty('--talk-sy', '1');
+    voiceSprite.style.setProperty('--talk-rot', '0deg');
+    voiceBars.forEach((b) => { b.style.height = '4px'; });
+  }
+
+  function animateTalkingFrame() {
+    if (feiyuAudio.paused || feiyuAudio.ended) {
+      resetSpritePose();
+      return;
+    }
+    const now = performance.now();
+    if (analyser && audioCtx && audioCtx.state === 'running') {
+      const bins = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(bins);
+      let sum = 0;
+      const used = Math.min(24, bins.length);
+      for (let i = 1; i < used; i++) sum += bins[i];
+      const avg = sum / Math.max(1, used - 1) / 255; // 0..1
+      const energy = Math.min(1, avg * 2.1);
+
+      const y = (-energy * 7.5).toFixed(2);
+      const sx = (1 + energy * 0.045).toFixed(3);
+      const sy = (1 - energy * 0.03 + Math.sin(now / 95) * 0.025).toFixed(3);
+      const rot = (Math.sin(now / 140) * (1.2 + energy * 3.2)).toFixed(2);
+      voiceSprite.style.setProperty('--talk-y', y + 'px');
+      voiceSprite.style.setProperty('--talk-sx', sx);
+      voiceSprite.style.setProperty('--talk-sy', sy);
+      voiceSprite.style.setProperty('--talk-rot', rot + 'deg');
+
+      for (let i = 0; i < voiceBars.length; i++) {
+        const v = bins[2 + i * 3] || 0;
+        const h = Math.max(4, Math.min(16, Math.round(4 + (v / 255) * 14)));
+        voiceBars[i].style.height = h + 'px';
+      }
+
+      if (energy > 0.38 && now - lastPoseSwapMs > 620) {
+        lastPoseSwapMs = now;
+        const nextPose = TALK_POSES[Math.floor((now / 620) % TALK_POSES.length)];
+        if (!voiceSprite.src.endsWith(nextPose.replace('./', ''))) {
+          voiceSprite.src = nextPose;
+        }
+      }
+      voiceStage.classList.remove('fallback-talk');
+    } else {
+      voiceStage.classList.add('fallback-talk');
+      if (now - lastPoseSwapMs > 850) {
+        lastPoseSwapMs = now;
+        const nextPose = TALK_POSES[Math.floor((now / 850) % TALK_POSES.length)];
+        voiceSprite.src = nextPose;
+      }
+    }
+    animRafId = requestAnimationFrame(animateTalkingFrame);
+  }
+
+  function updateVoiceButtons(playingKind) {
+    const bArch = $('btnPlayArchVoice');
+    const bAi = $('btnPlayAiVoice');
+    bArch.textContent = playingKind === 'arch' ? '■ 暂停段位语音' : '▶ 播放段位语音';
+    bArch.classList.toggle('active', playingKind === 'arch');
+    if (!bAi.hidden) {
+      bAi.textContent = playingKind === 'ai' ? '■ 暂停专属语音' : '▶ 播放专属留言语音';
+      bAi.classList.toggle('active', playingKind === 'ai');
+    }
+  }
+
+  function stopFeiyuAudio() {
+    try { feiyuAudio.pause(); } catch (_) {}
+    state.activeAudioKind = '';
+    resetSpritePose();
+    updateVoiceButtons('');
+  }
+
+  async function playFeiyuAudio(url, kind, labelText) {
+    if (state.activeAudioKind === kind && !feiyuAudio.paused) {
+      stopFeiyuAudio();
+      return;
+    }
+    stopFeiyuAudio();
+    state.activeAudioKind = kind;
+    $('voiceLabel').textContent = labelText || '小鲸鱼正在开口…';
+    updateVoiceButtons(kind);
+    setupAnalyserIfPossible();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    feiyuAudio.src = url;
+    try {
+      await feiyuAudio.play();
+      voiceStage.classList.add('speaking');
+      animateTalkingFrame();
+    } catch (err) {
+      stopFeiyuAudio();
+      showToast('当前浏览器拦截了音频播放，再点一次试试');
+    }
+  }
+
+  feiyuAudio.addEventListener('ended', () => {
+    stopFeiyuAudio();
+    $('voiceLabel').textContent = '小鲸鱼有声点评';
+  });
+  feiyuAudio.addEventListener('error', () => {
+    if (state.activeAudioKind) {
+      stopFeiyuAudio();
+      showToast('语音加载失败，请稍后重试');
+    }
+  });
+
+  $('btnPlayArchVoice').addEventListener('click', () => {
+    const id = state.currentArchId || 'pragmatist';
+    playFeiyuAudio(`./assets/voice_${id}.mp3`, 'arch', '小鲸鱼段位点评中…');
+  });
+
+  $('btnPlayAiVoice').addEventListener('click', () => {
+    if (!state.aiAudioUrl) return;
+    playFeiyuAudio(state.aiAudioUrl, 'ai', '小鲸鱼回复你的留言中…');
+  });
+
+  // ==================== LIVE Q18 PERSONALIZED AI + VOICE REPLY ====================
+  const MEANINGLESS_SET = new Set([
+    '无','没有','暂无','没','没有了','没了','无意见','没意见','没有意见','无建议','没建议',
+    '无话可说','没啥','没什么','没有吧','还好','一般','挺好','挺好的','不错','ok','no',
+    'none','null','nothing','na','略','同上','不知道','不清楚','随便','0','1'
+  ]);
+  function isMeaningfulClientQ18(txt) {
+    const cleaned = String(txt || '').replace(/[\s，。、；：！？!?,.\-~—…·'"“”‘’()（）【】\[\]/\\]+/g, '').toLowerCase();
+    if (cleaned.length < 2) return false;
+    if (MEANINGLESS_SET.has(cleaned)) return false;
+    if (new Set(cleaned).size === 1) return false;
+    return true;
+  }
+
+  async function triggerLiveAiReply(q18Text, arch, submitRes) {
+    if (!isMeaningfulClientQ18(q18Text)) return;
+    if (submitRes && submitRes.workerOnline === false) return;
+
+    const card = $('liveAiCard');
+    const stEl = $('aiReplyStatus');
+    const qEl = $('aiReplyQuote');
+    const thinkEl = $('aiReplyThink');
+    const txtEl = $('aiReplyText');
+    const btnAi = $('btnPlayAiVoice');
+
+    qEl.textContent = `你的留言：「${q18Text.trim()}」`;
+    thinkEl.hidden = true;
+    txtEl.hidden = true;
+    btnAi.hidden = true;
+    stEl.textContent = '小鲸鱼正在看你写的留言…';
+    card.hidden = false;
+
+    const q9 = state.answers.Q9 || '-';
+    const q10 = state.answers.Q10 || '-';
+    const q11 = state.answers.Q11 || '-';
+
+    try {
+      const res = await fetch('/api/ai-reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          q28: q18Text.trim(),
+          q18: q18Text.trim(),
+          archetypeName: arch.name,
+          archetypeId: arch.id,
+          answersSummary: `早报接受度${q9}/5, 藏字信任选${q10}, 虚拟主播选${q11}`
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok || data.skipped || !data.jobId) {
+        card.hidden = true;
+        return;
+      }
+      pollAiReplyJob(data.jobId, 0);
+    } catch (_) {
+      card.hidden = true;
+    }
+  }
+
+  async function pollAiReplyJob(jobId, attempt) {
+    if (attempt > 45) {
+      $('aiReplyStatus').textContent = '回复超时，先听上方段位语音吧';
+      return;
+    }
+    try {
+      const res = await fetch('/api/ai-reply?jobId=' + encodeURIComponent(jobId));
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        $('liveAiCard').hidden = true;
+        return;
+      }
+      if (data.think) {
+        $('aiReplyThink').innerHTML = `<span class="think-tag">&lt;think&gt;</span>` + escapeHtml(data.think);
+        $('aiReplyThink').hidden = false;
+      }
+      if (data.reply) {
+        $('aiReplyText').textContent = data.reply;
+        $('aiReplyText').hidden = false;
+      }
+      if (data.status === 'queued' || data.status === 'thinking') {
+        $('aiReplyStatus').textContent = '小鲸鱼正在组织语言…';
+      } else if (data.status === 'voicing') {
+        $('aiReplyStatus').textContent = '文字写好了，正在开口录专属语音…';
+      } else if (data.status === 'done') {
+        $('aiReplyStatus').textContent = data.audioUrl ? '语音已就绪' : '文字回复已就绪';
+        if (data.audioUrl) {
+          state.aiAudioUrl = data.audioUrl;
+          $('btnPlayAiVoice').hidden = false;
+          $('voiceSub').textContent = '小鲸鱼已针对你的留言录好专属语音，点击任意语音按钮看立绘动起来！';
+          showToast('小鲸鱼看完你的留言并录好语音啦！');
+        }
+        return;
+      } else if (data.status === 'error' || data.status === 'timeout') {
+        if (!data.reply) {
+          $('liveAiCard').hidden = true;
+        } else {
+          $('aiReplyStatus').textContent = '仅文字已就绪';
+        }
+        return;
+      }
+    } catch (_) {}
+    state.aiPollTimer = setTimeout(() => pollAiReplyJob(jobId, attempt + 1), 1500);
   }
 
   function wrapText(ctx, text, x, y, maxW, lineH) {
@@ -1647,21 +2277,101 @@ html, body {
     if (line) ctx.fillText(line, x, curY);
   }
 
-  $('btnDownloadPoster').addEventListener('click', () => {
+  function detectInAppWebView(ua) {
+    const s = ua || navigator.userAgent || '';
+    if (/MicroMessenger/i.test(s)) return 'wechat';
+    if (/\bQQ\/|V1_AND_SQ|V1_IPH_SQ/i.test(s)) return 'qq';
+    if (/BiliApp|Weibo|Aweme|BytedanceWebview|DingTalk|XiaoHongShu/i.test(s)) return 'inapp';
+    return '';
+  }
+
+  function openPosterLightbox(tipMsg) {
+    const src = state.posterViewUrl || state.posterDataUrl;
+    if (!src) return;
+    const inApp = detectInAppWebView();
+    $('posterModalImg').src = src;
+    $('posterModalTip').textContent = tipMsg || (
+      inApp === 'qq'
+        ? '长按下方段位签图片 → 选择「保存到本地」即可存入相册（也可直接发给好友）'
+        : '长按下方段位签图片，选择「保存到手机 / 保存图片」'
+    );
+    const dlLink = $('posterModalDlLink');
+    if (state.posterDownloadUrl && !inApp) {
+      dlLink.href = state.posterDownloadUrl;
+      dlLink.style.display = 'inline-flex';
+    } else {
+      dlLink.style.display = 'none';
+    }
+    $('posterModal').hidden = false;
+  }
+
+  $('btnClosePosterModal').addEventListener('click', () => { $('posterModal').hidden = true; });
+  $('posterModal').addEventListener('click', (e) => {
+    if (e.target === $('posterModal')) $('posterModal').hidden = true;
+  });
+  $('posterPreview').addEventListener('click', () => openPosterLightbox());
+  $('btnZoomPoster').addEventListener('click', () => openPosterLightbox());
+
+  $('btnDownloadPoster').addEventListener('click', async () => {
     if (!state.posterDataUrl) return;
-    const a = document.createElement('a');
-    a.href = state.posterDataUrl;
-    a.download = 'AI新闻鉴真段位签.png';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    showToast('已开始下载段位签图片');
+    const inApp = detectInAppWebView();
+
+    // Ensure server-hosted real HTTPS URL is ready (critical for QQ/WeChat native long-press save & browser download!)
+    if (!state.posterViewUrl && state.posterUploadPromise) {
+      showToast('正在准备高清原图…');
+      await state.posterUploadPromise;
+    }
+
+    // In-app WebViews (QQ X5 "普通下载", WeChat, Bilibili, Weibo, Douyin) either block or swallow <a download>;
+    // open fullscreen lightbox with real HTTPS <img> so native long-press saves straight to system Gallery!
+    if (inApp === 'qq') {
+      openPosterLightbox('QQ内直接长按下方图片 → 点「保存到本地」存进相册，不用点普通下载');
+      return;
+    }
+    if (inApp === 'wechat') {
+      openPosterLightbox('微信内请直接长按下方图片 → 点「保存图片」存进相册');
+      return;
+    }
+    if (inApp === 'inapp') {
+      openPosterLightbox('当前应用内置页面请长按下方图片 → 选择「保存图片 / 保存到本地」');
+      return;
+    }
+
+    // Standard desktop/mobile browsers: trigger real HTTPS attachment download
+    if (state.posterDownloadUrl) {
+      const a = document.createElement('a');
+      a.href = state.posterDownloadUrl;
+      a.download = 'AI新闻鉴真段位签.png';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('已开始下载原图；若未自动保存可点「放大长按保存」');
+      return;
+    }
+
+    // Offline fallback: Blob URL instead of raw data: URI
+    try {
+      const resp = await fetch(state.posterDataUrl);
+      const blob = await resp.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = 'AI新闻鉴真段位签.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objUrl), 15000);
+      showToast('已开始下载段位签图片');
+    } catch (_) {
+      openPosterLightbox('请长按下方段位签图片保存到相册');
+    }
   });
 
   $('btnCopyShare').addEventListener('click', async () => {
     const shareUrl = window.location.origin + window.location.pathname;
     const title = $('resTitle').textContent;
-    const text = `刚帮小鲸鱼做了90秒「AI新闻鉴别小测」，测出我的段位是【${title}】！你也来测测自己对AI早报、藏字配图和虚拟主播有多敏锐：${shareUrl}`;
+    const text = `刚帮小鲸鱼做了2分钟「AI新闻鉴别小测」，测出我的段位是【${title}】！你也来测测自己对AI早报、藏字配图和虚拟主播有多敏锐：${shareUrl}`;
     try {
       await navigator.clipboard.writeText(text);
       showToast('已复制分享文案，直接粘贴发群即可');

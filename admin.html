@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>蓝鲸号问卷回收与导出台</title>
+<title>蓝鲸号 V2 分层配额回收与导出台</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E56A0'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='sans-serif' fill='%23ffffff' font-weight='700'%3E%E9%B2%B8%3C/text%3E%3C/svg%3E">
 <style>
 [hidden] { display: none !important; }
@@ -13,6 +13,7 @@
   --ink: #142236;
   --ink-soft: #4A5D78;
   --whale: #1E56A0;
+  --ok: #137A56;
   --stamp: #D6453A;
   --rule: #D7E0EC;
 }
@@ -26,7 +27,7 @@ body {
   line-height: 1.6;
 }
 .wrap {
-  max-width: 1080px;
+  max-width: 1140px;
   margin: 0 auto;
   padding: 28px 20px 60px;
 }
@@ -40,28 +41,20 @@ body {
   padding-bottom: 14px;
   margin-bottom: 24px;
 }
-.top-bar h1 {
-  margin: 0;
-  font-size: 24px;
-  letter-spacing: 0.02em;
-}
-.top-bar p {
-  margin: 4px 0 0;
-  color: var(--ink-soft);
-  font-size: 13px;
-}
+.top-bar h1 { margin: 0; font-size: 24px; letter-spacing: 0.02em; }
+.top-bar p { margin: 4px 0 0; color: var(--ink-soft); font-size: 13px; }
 .auth-box {
   background: var(--sheet);
   border: 1.5px solid var(--ink);
-  padding: 22px 24px;
+  padding: 20px 22px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 22px;
 }
 .auth-box input {
-  flex: 1 1 240px;
+  flex: 1 1 220px;
   padding: 10px 12px;
   border: 1.5px solid var(--rule);
   font-size: 14px;
@@ -72,26 +65,19 @@ body {
   background: var(--whale);
   color: #FFFFFF;
   font-weight: 700;
-  font-size: 14px;
-  padding: 10px 18px;
+  font-size: 13.5px;
+  padding: 9px 16px;
   cursor: pointer;
 }
-.btn.ghost {
-  background: #FFFFFF;
-  color: var(--ink);
-}
-.btn:disabled { opacity: 0.55; cursor: not-allowed; }
-.err {
-  width: 100%;
-  color: var(--stamp);
-  font-weight: 600;
-  font-size: 13px;
-}
+.btn.ghost { background: #FFFFFF; color: var(--ink); }
+.btn.sm { padding: 4px 9px; font-size: 12px; border-color: var(--rule); color: var(--stamp); background: #fff; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.err { width: 100%; color: var(--stamp); font-weight: 600; font-size: 13px; }
 .kpi-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 .kpi {
   background: var(--sheet);
@@ -101,6 +87,43 @@ body {
 }
 .kpi span { display: block; font-size: 12px; color: var(--ink-soft); }
 .kpi strong { font-size: 28px; font-variant-numeric: tabular-nums; }
+.quota-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.quota-card {
+  border: 1px solid var(--rule);
+  padding: 14px 16px;
+  background: #FAFBFD;
+}
+.quota-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.quota-head strong { font-size: 14.5px; }
+.quota-num { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--whale); }
+.quota-num.done { color: var(--ok); }
+.bar-bg { height: 8px; background: #E3EAF4; overflow: hidden; margin-bottom: 6px; }
+.bar-fg { height: 100%; background: var(--whale); transition: width 0.3s ease; }
+.bar-fg.done { background: var(--ok); }
+.quota-sub { font-size: 12px; color: var(--ink-soft); }
+.funnel-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.funnel-chip {
+  border: 1px solid var(--rule);
+  background: #F4F7FC;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.funnel-chip b { font-variant-numeric: tabular-nums; }
 .panel {
   background: var(--sheet);
   border: 1px solid var(--rule);
@@ -117,23 +140,15 @@ body {
 }
 .panel-head h2 { margin: 0; font-size: 16px; }
 .table-wrap { overflow-x: auto; }
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-th, td {
-  border-bottom: 1px solid var(--rule);
-  padding: 9px 10px;
-  text-align: left;
-  white-space: nowrap;
-}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { border-bottom: 1px solid var(--rule); padding: 8px 7px; text-align: left; white-space: nowrap; font-size: 12.5px; }
 th { background: #F1F5FB; font-weight: 700; }
-td.open-cell { white-space: normal; min-width: 180px; max-width: 320px; }
-.tag-ok { color: var(--whale); font-weight: 700; }
+td.open-cell { white-space: normal; min-width: 120px; max-width: 185px; }
+.tag-ok { color: var(--ok); font-weight: 700; }
 .tag-bad { color: var(--stamp); font-weight: 700; }
-@media (max-width: 720px) {
+@media (max-width: 780px) {
   .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quota-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -141,38 +156,51 @@ td.open-cell { white-space: normal; min-width: 180px; max-width: 320px; }
 <div class="wrap">
   <header class="top-bar">
     <div>
-      <h1>问卷回收与 CSV 导出台</h1>
-      <p>实时查看 EdgeOne Pages KV 中的匿名回收进度，达标 60 份以上后一键导出标准 CSV 交给统计脚本分析</p>
+      <h1>蓝鲸号 V2 分层配额回收与导出台</h1>
+      <p>实时追踪三档年龄配额进度（目标净有效 110 份）与真实废卷清洗漏斗；旧 V1 历史数据已独立封存不混入</p>
     </div>
-    <a class="btn ghost" href="./index.html" style="text-decoration:none">返回问卷首页</a>
+    <a class="btn ghost" href="./index.html" style="text-decoration:none">返回 V2 问卷首页</a>
   </header>
 
   <section class="auth-box">
     <input id="adminKey" type="password" placeholder="输入管理口令" value="">
-    <button id="btnLoad" class="btn" type="button">拉取实时数据</button>
-    <button id="btnCsv" class="btn ghost" type="button" disabled>下载标准 UTF-8 CSV</button>
-    <button id="btnJson" class="btn ghost" type="button" disabled>下载原始 JSON</button>
+    <button id="btnLoad" class="btn" type="button">拉取 V2 实时数据</button>
+    <button id="btnCsv" class="btn ghost" type="button" disabled>下载 V2 标准 CSV</button>
+    <button id="btnJson" class="btn ghost" type="button" disabled>下载 V2 原始 JSON</button>
+    <button id="btnCsvV1" class="btn ghost" type="button" disabled>导出 V1 历史存档 CSV</button>
     <div id="errBox" class="err" hidden></div>
   </section>
 
   <section id="dashArea" hidden>
     <div class="kpi-row">
-      <div class="kpi"><span>累计回收总量</span><strong id="kTotal">0</strong></div>
-      <div class="kpi"><span>自动初筛有效数</span><strong id="kValid">0</strong></div>
-      <div class="kpi"><span>目标进度（60份门槛）</span><strong id="kPct">0%</strong></div>
-      <div class="kpi"><span>有效率</span><strong id="kRate">0%</strong></div>
+      <div class="kpi"><span>V2 累计总提交（含甄别）</span><strong id="kTotal">0</strong></div>
+      <div class="kpi"><span>V2 净有效样本</span><strong id="kValid">0</strong></div>
+      <div class="kpi"><span>目标进度（110份）</span><strong id="kPct">0%</strong></div>
+      <div class="kpi"><span>真实有效率</span><strong id="kRate">0%</strong></div>
     </div>
 
     <div class="panel">
       <div class="panel-head">
-        <h2>来源渠道与段位分布</h2>
+        <h2>三档年龄分层配额实时进度（仅计净有效样本）</h2>
+        <span id="legacyNote" style="font-size:12px;color:var(--ink-soft)"></span>
       </div>
-      <div id="breakdownText" style="color:var(--ink-soft)"></div>
+      <div class="quota-grid" id="quotaGrid"></div>
+      <div style="font-size:12.5px;color:var(--ink-soft)">
+        分渠道追踪链接提示：发不同人群时可拼参数区分来源，例如 <code>?src=youth</code>（学生/青年）、<code>?src=work</code>（职场人）、<code>?src=senior</code>（46岁以上长辈）、<code>?src=paid</code>（付费投放）。
+      </div>
     </div>
 
     <div class="panel">
       <div class="panel-head">
-        <h2>最新回收记录（最多预览前 50 条）</h2>
+        <h2>样本清洗漏斗（直接用于论文第三章《样本清洗漏斗表》）</h2>
+      </div>
+      <div class="funnel-row" id="funnelRow"></div>
+      <div id="breakdownText" style="color:var(--ink-soft);margin-top:12px;font-size:13px"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>V2 最新回收记录（最多预览前 60 条）</h2>
       </div>
       <div class="table-wrap">
         <table>
@@ -181,13 +209,14 @@ td.open-cell { white-space: normal; min-width: 180px; max-width: 320px; }
               <th>序号</th>
               <th>提交时间</th>
               <th>用时</th>
-              <th>质检</th>
+              <th>年龄层</th>
+              <th>状态/清洗原因</th>
+              <th>澎湃接触(Q6)</th>
               <th>段位</th>
               <th>渠道</th>
-              <th>设备</th>
-              <th>明牌早报(Q8)</th>
-              <th>藏字态度(Q9)</th>
-              <th>开放留言(Q18)</th>
+              <th>明牌(Q9)/藏字(Q10)</th>
+              <th>留言(Q28)</th>
+              <th>操作</th>
             </tr>
           </thead>
           <tbody id="recTbody"></tbody>
@@ -199,6 +228,24 @@ td.open-cell { white-space: normal; min-width: 180px; max-width: 320px; }
 <script>
 const $ = (id) => document.getElementById(id);
 let currentRecords = [];
+
+const QUOTA_META = [
+  { key: '18-25', title: '青年层（18–25岁 · 35%）', target: 38 },
+  { key: '26-45', title: '职场主力层（26–45岁 · 45%）', target: 50 },
+  { key: '46+',   title: '中老年层（46岁及以上 · 20%）', target: 22 }
+];
+
+const REASON_LABELS = {
+  '': '有效',
+  'screen_no_news': '甄别剔除·不看新闻',
+  'screen_under_18': '甄别剔除·未满18岁',
+  'attention_fail': '质检未过(Q20≠4)',
+  'too_fast': '作答过快(<45s)',
+  'straight_line': '量表直线作答'
+};
+
+const Q6_LABELS = { '1':'经常看澎湃', '2':'偶尔刷到', '3':'听说少看', '4':'未接触澎湃' };
+const ARCH_NAMES = { hawk:'冷面核查官', pragmatist:'理性实用派', pioneer:'像素尝鲜家', surfer:'随缘冲浪鱼', screened:'路过打卡鱼' };
 
 async function loadData() {
   const key = $('adminKey').value.trim();
@@ -212,22 +259,21 @@ async function loadData() {
   $('btnLoad').disabled = true;
   $('btnLoad').textContent = '拉取中…';
   try {
-    const res = await fetch('/api/export?format=json&key=' + encodeURIComponent(key));
+    const res = await fetch('/api/export?version=v2&format=json&key=' + encodeURIComponent(key));
     const data = await res.json();
-    if (!res.ok || !data.ok) {
-      throw new Error(data.message || '请求失败');
-    }
+    if (!res.ok || !data.ok) throw new Error(data.message || '请求失败');
     currentRecords = data.records || [];
     renderDash(data);
     $('btnCsv').disabled = false;
     $('btnJson').disabled = false;
+    $('btnCsvV1').disabled = false;
     try { sessionStorage.setItem('whale_admin_key', key); } catch (_) {}
   } catch (e) {
     err.textContent = '读取失败：' + (e.message || e);
     err.hidden = false;
   } finally {
     $('btnLoad').disabled = false;
-    $('btnLoad').textContent = '拉取实时数据';
+    $('btnLoad').textContent = '拉取 V2 实时数据';
   }
 }
 
@@ -237,63 +283,117 @@ function renderDash(data) {
   const valid = data.validCount || 0;
   $('kTotal').textContent = total;
   $('kValid').textContent = valid;
-  $('kPct').textContent = Math.min(999, Math.round((valid / 60) * 100)) + '%';
-  $('kRate').textContent = total > 0 ? Math.round((valid / total) * 100) + '%' : '0%';
+  $('kPct').textContent = Math.min(999, Math.round((valid / 110) * 100)) + '%';
+  $('kRate').textContent = total > 0 ? (valid / total * 100).toFixed(1) + '%' : '0%';
+  $('legacyNote').textContent = `旧版 V1 封存记录：${data.legacyV1Total || 0} 份（已与 V2 隔离）`;
+
+  // Quota cards
+  const qData = data.quotas || {};
+  $('quotaGrid').innerHTML = QUOTA_META.map((m) => {
+    const cur = (qData[m.key] && qData[m.key].valid) || 0;
+    const pct = Math.min(100, Math.round((cur / m.target) * 100));
+    const rem = Math.max(0, m.target - cur);
+    const doneCls = cur >= m.target ? 'done' : '';
+    return `
+      <div class="quota-card">
+        <div class="quota-head">
+          <strong>${m.title}</strong>
+          <span class="quota-num ${doneCls}">${cur} / ${m.target} 份</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fg ${doneCls}" style="width:${pct}%"></div></div>
+        <div class="quota-sub">${rem === 0 ? '已达标' : `还差 ${rem} 份达标`}（完成 ${pct}%）</div>
+      </div>`;
+  }).join('');
+
+  // Funnel
+  const f = data.funnel || {};
+  const fItems = [
+    ['累计提交', f.total_submitted || 0],
+    ['甄别·不看新闻', f.screen_no_news || 0],
+    ['甄别·未满18岁', f.screen_under_18 || 0],
+    ['质检Q20错选', f.attention_fail || 0],
+    ['作答<45秒', f.too_fast || 0],
+    ['量表直线作答', f.straight_line || 0],
+    ['最终净有效', f.valid_count || 0]
+  ];
+  $('funnelRow').innerHTML = fItems.map(([lbl, num]) => `<div class="funnel-chip">${lbl}：<b>${num}</b> 份</div>`).join('');
 
   const chMap = {};
-  const archMap = {};
-  currentRecords.forEach((r) => {
+  const q6Map = {};
+  currentRecords.filter((r) => r.auto_valid).forEach((r) => {
     chMap[r.channel || 'direct'] = (chMap[r.channel || 'direct'] || 0) + 1;
-    archMap[r.archetype || 'unknown'] = (archMap[r.archetype || 'unknown'] || 0) + 1;
+    const q6 = (r.answers && r.answers.Q6) || '';
+    if (q6) q6Map[Q6_LABELS[q6] || q6] = (q6Map[Q6_LABELS[q6] || q6] || 0) + 1;
   });
-  const chStr = Object.entries(chMap).map(([k, v]) => `${k}: ${v}份`).join('　|　') || '暂无数据';
-  const archNames = { hawk:'冷面核查官', pragmatist:'理性实用派', pioneer:'像素尝鲜家', surfer:'随缘冲浪鱼' };
-  const archStr = Object.entries(archMap).map(([k, v]) => `${archNames[k] || k}: ${v}份`).join('　|　') || '暂无数据';
-  $('breakdownText').innerHTML = `<div><strong>渠道分布：</strong>${chStr}</div><div style="margin-top:6px"><strong>段位分布：</strong>${archStr}</div>`;
+  const chStr = Object.entries(chMap).map(([k, v]) => `${k}: ${v}份`).join('　|　') || '暂无净有效数据';
+  const q6Str = Object.entries(q6Map).map(([k, v]) => `${k}: ${v}份`).join('　|　') || '暂无净有效数据';
+  $('breakdownText').innerHTML = `<div><strong>有效样本来源渠道：</strong>${chStr}</div><div style="margin-top:4px"><strong>有效样本澎湃接触度(Q6)：</strong>${q6Str}</div>`;
 
   const tbody = $('recTbody');
   tbody.innerHTML = '';
-  const recent = [...currentRecords].reverse().slice(0, 50);
+  const recent = [...currentRecords].reverse().slice(0, 60);
   if (recent.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#6B7E99;padding:24px">暂时还没有回收记录</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:#6B7E99;padding:24px">暂时还没有 V2 回收记录</td></tr>';
     return;
   }
   recent.forEach((r, i) => {
     const tr = document.createElement('tr');
     const ans = r.answers || {};
+    const reasonText = REASON_LABELS[r.invalid_reason || ''] || (r.auto_valid ? '有效' : (r.invalid_reason || '无效'));
     const cells = [
       String(currentRecords.length - i),
       r.submitted_bj || '',
       (r.duration_sec || 0) + 's',
-      r.auto_valid ? '有效' : '疑似废卷',
-      archNames[r.archetype] || r.archetype || '',
+      r.age_quota_tier || '-',
+      reasonText,
+      Q6_LABELS[ans.Q6] || '-',
+      ARCH_NAMES[r.archetype] || r.archetype || '',
       r.channel || 'direct',
-      r.device_type || '',
-      ans.Q8 || '',
-      ans.Q9 || '',
-      ans.Q18 || ''
+      ans.Q9 ? `${ans.Q9}/5 · 选${ans.Q10 || '-'}` : '-',
+      ans.Q28 || ''
     ];
     cells.forEach((txt, ci) => {
       const td = document.createElement('td');
       td.textContent = txt;
-      if (ci === 3) td.className = r.auto_valid ? 'tag-ok' : 'tag-bad';
+      if (ci === 4) td.className = r.auto_valid ? 'tag-ok' : 'tag-bad';
       if (ci === 9) td.className = 'open-cell';
       tr.appendChild(td);
     });
+    const tdOp = document.createElement('td');
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn sm';
+    delBtn.textContent = '删测试';
+    delBtn.addEventListener('click', () => deleteRecord(r.id));
+    tdOp.appendChild(delBtn);
+    tr.appendChild(tdOp);
     tbody.appendChild(tr);
   });
+}
+
+async function deleteRecord(id) {
+  if (!confirm('确认永久删除该条测试记录？\n' + id)) return;
+  const key = $('adminKey').value.trim();
+  const res = await fetch(`/api/delete?version=v2&key=${encodeURIComponent(key)}&id=${encodeURIComponent(id)}`, { method: 'POST' });
+  const data = await res.json();
+  if (res.ok && data.ok) loadData();
+  else alert('删除失败：' + (data.error || '未知错误'));
 }
 
 $('btnLoad').addEventListener('click', loadData);
 $('btnCsv').addEventListener('click', () => {
   const key = $('adminKey').value.trim();
-  window.location.href = '/api/export?format=csv&key=' + encodeURIComponent(key);
+  window.location.href = '/api/export?version=v2&format=csv&key=' + encodeURIComponent(key);
+});
+$('btnCsvV1').addEventListener('click', () => {
+  const key = $('adminKey').value.trim();
+  window.location.href = '/api/export?version=v1&format=csv&key=' + encodeURIComponent(key);
 });
 $('btnJson').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(currentRecords, null, 2)], { type: 'application/json;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `pengpai_ai_news_survey_${currentRecords.length}.json`;
+  a.download = `pengpai_ai_news_survey_v2_${currentRecords.length}.json`;
   a.click();
 });
 
